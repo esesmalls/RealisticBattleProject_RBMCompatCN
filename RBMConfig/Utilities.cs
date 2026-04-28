@@ -212,6 +212,9 @@ namespace RBMConfig
         public static void createXmlConfig(ref XmlDocument xmlconfig)
         {
             XmlElement Config = xmlconfig.CreateElement("Config");
+            XmlElement DeveloperMode = xmlconfig.CreateElement("DeveloperMode");
+            DeveloperMode.InnerText = RBMConfig.developerMode ? "1" : "0";
+            Config.AppendChild(DeveloperMode);
 
             //RBM tournament
             XmlElement RBMTournament = xmlconfig.CreateElement("RBMTournament");

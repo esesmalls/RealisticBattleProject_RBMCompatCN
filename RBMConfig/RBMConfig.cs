@@ -117,7 +117,7 @@ namespace RBMConfig
             EnsureNode("/Config/RBMCombat", "Global");
             EnsureNode("/Config/RBMCombat", "WeaponTypes");
 
-            developerMode = xmlConfig.SelectSingleNode("/Config/DeveloperMode") != null;
+            developerMode = ReadOrCreate("/Config", "DeveloperMode", "0").Equals("1");
 
             // Modules
             rbmTournamentEnabled = ReadOrCreate("/Config/RBMTournament", "Enabled", "1").Equals("1");
@@ -192,6 +192,7 @@ namespace RBMConfig
                 ", Tournament=" + rbmTournamentEnabled +
                 ", Posture=" + postureEnabled +
                 ", Stamina=" + staminaEnabled +
+                ", DebugLog=" + developerMode +
                 ", RangedFireRateChanges=Disabled");
 
             saveXmlConfig();
@@ -212,10 +213,7 @@ namespace RBMConfig
         public static void saveXmlConfig()
         {
             //modules
-            if (xmlConfig.SelectSingleNode("/Config/DeveloperMode") != null && developerMode)
-            {
-                setInnerTextBoolean(xmlConfig.SelectSingleNode("/Config/DeveloperMode"), developerMode);
-            }
+            setInnerTextBoolean(xmlConfig.SelectSingleNode("/Config/DeveloperMode"), developerMode);
             setInnerTextBoolean(xmlConfig.SelectSingleNode("/Config/RBMTournament/Enabled"), rbmTournamentEnabled);
             setInnerTextBoolean(xmlConfig.SelectSingleNode("/Config/RBMAI/Enabled"), rbmAiEnabled);
             setInnerTextBoolean(xmlConfig.SelectSingleNode("/Config/RBMCombat/Enabled"), rbmCombatEnabled);

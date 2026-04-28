@@ -1,5 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Config>
+  <DeveloperMode>0</DeveloperMode>
   <RBMAI>
     <Enabled>1</Enabled>
     <PostureEnabled>1</PostureEnabled>

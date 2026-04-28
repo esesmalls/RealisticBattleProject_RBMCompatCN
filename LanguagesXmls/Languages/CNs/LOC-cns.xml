@@ -98,6 +98,7 @@
 	<string id="RBM_CON_030" text="耐力系统（需要架势）" />
 	<string id="RBM_CON_031" text="已移除；战场 AI 始终使用原版" />
 	<string id="RBM_CON_032" text="（仅架势/耐力）" />
+	<string id="RBM_CON_033" text="调试日志" />
 	<!-- Tournament Module Strings -->
 	<string id="RBM_TOU_001" text="竞技大赛" />
 	<string id="RBM_TOU_002" text="次级竞技赛: 段位 {TIER}" />

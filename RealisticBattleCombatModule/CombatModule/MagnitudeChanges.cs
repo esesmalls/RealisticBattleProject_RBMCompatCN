@@ -1168,8 +1168,6 @@ namespace RBMCombat
             }
         }
 
-        [HarmonyPatch(typeof(ItemMenuVM))]
-        [HarmonyPatch("SetArmorComponentTooltip")]
         private class SetArmorComponentTooltipPatch
         {
             private static readonly FieldInfo targetItemField = typeof(ItemMenuVM).GetField("_targetItem", BindingFlags.NonPublic | BindingFlags.Instance);

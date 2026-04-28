@@ -56,6 +56,9 @@ namespace RBMConfig
 
         public SelectorVM<SelectorItemVM> RBMTournamentEnabled { get; }
 
+        public TextViewModel DebugLoggingEnabledText { get; }
+        public SelectorVM<SelectorItemVM> DebugLoggingEnabled { get; }
+
         [DataSourceProperty]
         public string ThrustModifiert
         {
@@ -107,6 +110,15 @@ namespace RBMConfig
             get
             {
                 return new TextObject("{=RBM_CON_017}Module Status").ToString();
+            }
+        }
+
+        [DataSourceProperty]
+        public string DebugLoggingt
+        {
+            get
+            {
+                return new TextObject("{=RBM_CON_033}Debug logging").ToString();
             }
         }
 
@@ -440,6 +452,10 @@ namespace RBMConfig
             List<string> rbmTournamentEnabledOptions = new List<string> { new TextObject("{=1JlzQIXE}Disabled").ToString(), new TextObject("{=tsPjK1Ke}Enabled").ToString() + " (" + new TextObject("{=fMSYE6Ii}Default").ToString() + ")" };
             RBMTournamentEnabled = new SelectorVM<SelectorItemVM>(rbmTournamentEnabledOptions, 0, null);
 
+            List<string> debugLoggingOptions = new List<string> { new TextObject("{=1JlzQIXE}Disabled").ToString() + " (" + new TextObject("{=fMSYE6Ii}Default").ToString() + ")", new TextObject("{=tsPjK1Ke}Enabled").ToString() };
+            DebugLoggingEnabledText = new TextViewModel(new TextObject("Debug logging"));
+            DebugLoggingEnabled = new SelectorVM<SelectorItemVM>(debugLoggingOptions, 0, null);
+
             if (RBMConfig.rbmCombatEnabled)
             {
                 RBMCombatEnabled.SelectedIndex = 1;
@@ -466,6 +482,8 @@ namespace RBMConfig
             {
                 RBMTournamentEnabled.SelectedIndex = 0;
             }
+
+            DebugLoggingEnabled.SelectedIndex = RBMConfig.developerMode ? 1 : 0;
 
         }
 
@@ -593,6 +611,8 @@ namespace RBMConfig
             {
                 RBMConfig.rbmTournamentEnabled = true;
             }
+
+            RBMConfig.developerMode = DebugLoggingEnabled.SelectedIndex == 1;
 
             RBMConfig.saveXmlConfig();
             //RBMConfig.parseXmlConfig();

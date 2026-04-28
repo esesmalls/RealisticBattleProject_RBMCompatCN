@@ -6,6 +6,7 @@ using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.ViewModelCollection.Encyclopedia.Pages;
 using TaleWorlds.CampaignSystem.ViewModelCollection.Inventory;
 using TaleWorlds.Core;
+using TaleWorlds.Core.ViewModelCollection;
 using TaleWorlds.Core.ViewModelCollection.Information;
 using TaleWorlds.Library;
 using TaleWorlds.Localization;
@@ -1163,6 +1164,83 @@ namespace RBMCombat
                             }
                         }
                     }
+                }
+            }
+        }
+
+        [HarmonyPatch(typeof(ItemMenuVM))]
+        [HarmonyPatch("SetArmorComponentTooltip")]
+        private class SetArmorComponentTooltipPatch
+        {
+            private static readonly FieldInfo targetItemField = typeof(ItemMenuVM).GetField("_targetItem", BindingFlags.NonPublic | BindingFlags.Instance);
+            private static readonly FieldInfo comparedItemField = typeof(ItemMenuVM).GetField("_comparedItem", BindingFlags.NonPublic | BindingFlags.Instance);
+            private static readonly MethodInfo methodAddIntProperty = typeof(ItemMenuVM).GetMethod("AddIntProperty", BindingFlags.NonPublic | BindingFlags.Instance);
+            private static readonly MethodInfo methodCreateProperty = typeof(ItemMenuVM).GetMethod("CreateProperty", BindingFlags.NonPublic | BindingFlags.Instance);
+
+            private static bool TryGetEquipmentElement(ItemVM itemVM, out EquipmentElement equipmentElement)
+            {
+                equipmentElement = EquipmentElement.Invalid;
+                if (itemVM == null || itemVM.ItemRosterElement.IsEmpty)
+                {
+                    return false;
+                }
+                equipmentElement = itemVM.ItemRosterElement.EquipmentElement;
+                return !equipmentElement.IsEmpty && equipmentElement.Item != null && equipmentElement.Item.ArmorComponent != null;
+            }
+
+            private static int? GetComparedValue(EquipmentElement comparedArmor, Func<EquipmentElement, int> selector)
+            {
+                if (comparedArmor.IsEmpty || comparedArmor.Item == null || comparedArmor.Item.ArmorComponent == null)
+                {
+                    return null;
+                }
+                return selector(comparedArmor);
+            }
+
+            private static void AddArmorProperty(ItemMenuVM itemMenu, TextObject name, EquipmentElement targetArmor, EquipmentElement comparedArmor, Func<EquipmentElement, int> selector)
+            {
+                methodAddIntProperty.Invoke(itemMenu, new object[] { name, selector(targetArmor), GetComparedValue(comparedArmor, selector) });
+            }
+
+            private static void Postfix(ItemMenuVM __instance)
+            {
+                if (__instance == null || !TryGetEquipmentElement((ItemVM)targetItemField.GetValue(__instance), out EquipmentElement targetArmor))
+                {
+                    return;
+                }
+
+                TryGetEquipmentElement((ItemVM)comparedItemField.GetValue(__instance), out EquipmentElement comparedArmor);
+                methodCreateProperty.Invoke(__instance, new object[] { __instance.TargetItemProperties, new TextObject("{=RBM_COM_036}RBM Stats").ToString(), "", 1, null });
+
+                switch (targetArmor.Item.ItemType)
+                {
+                    case ItemObject.ItemTypeEnum.HeadArmor:
+                        AddArmorProperty(__instance, new TextObject("{=EUzxzL9s}Head Armor: "), targetArmor, comparedArmor, x => x.GetModifiedHeadArmor());
+                        AddArmorProperty(__instance, new TextObject("{=RBM_COM_023}Face Armor"), targetArmor, comparedArmor, x => x.GetModifiedBodyArmor());
+                        AddArmorProperty(__instance, new TextObject("{=RBM_COM_024}Neck Armor"), targetArmor, comparedArmor, x => x.GetModifiedArmArmor());
+                        break;
+                    case ItemObject.ItemTypeEnum.BodyArmor:
+                        AddArmorProperty(__instance, new TextObject("{=RBM_COM_025}Shoulder Armor"), targetArmor, comparedArmor, x => x.GetModifiedArmArmor());
+                        AddArmorProperty(__instance, new TextObject("{=oiSW6MyB}Chest Armor"), targetArmor, comparedArmor, x => x.GetModifiedBodyArmor());
+                        AddArmorProperty(__instance, new TextObject("{=RBM_COM_026}Abdomen Armor"), targetArmor, comparedArmor, x => x.GetModifiedBodyArmor());
+                        AddArmorProperty(__instance, new TextObject("{=U8VHRdwF}Leg Armor: "), targetArmor, comparedArmor, x => x.GetModifiedLegArmor());
+                        break;
+                    case ItemObject.ItemTypeEnum.Cape:
+                        AddArmorProperty(__instance, new TextObject("{=RBM_COM_025}Shoulder Armor"), targetArmor, comparedArmor, x => x.GetModifiedBodyArmor() + x.GetModifiedArmArmor());
+                        AddArmorProperty(__instance, new TextObject("{=RBM_COM_027}Lower Shoulder Armor"), targetArmor, comparedArmor, x => x.GetModifiedArmArmor());
+                        break;
+                    case ItemObject.ItemTypeEnum.HandArmor:
+                        AddArmorProperty(__instance, new TextObject("{=kx7q8ybD}Arm Armor"), targetArmor, comparedArmor, x => x.GetModifiedArmArmor());
+                        break;
+                    case ItemObject.ItemTypeEnum.LegArmor:
+                        AddArmorProperty(__instance, new TextObject("{=U8VHRdwF}Leg Armor: "), targetArmor, comparedArmor, x => x.GetModifiedLegArmor());
+                        break;
+                    case ItemObject.ItemTypeEnum.HorseHarness:
+                        AddArmorProperty(__instance, new TextObject("{=RBM_COM_038}Horse Head Armor"), targetArmor, comparedArmor, x => x.GetModifiedHeadArmor());
+                        AddArmorProperty(__instance, new TextObject("{=RBM_COM_039}Horse Neck / Front Armor"), targetArmor, comparedArmor, x => x.GetModifiedArmArmor());
+                        AddArmorProperty(__instance, new TextObject("{=RBM_COM_040}Horse Rear Armor"), targetArmor, comparedArmor, x => x.GetModifiedBodyArmor());
+                        AddArmorProperty(__instance, new TextObject("{=RBM_COM_041}Horse Leg Armor"), targetArmor, comparedArmor, x => x.GetModifiedLegArmor());
+                        break;
                 }
             }
         }

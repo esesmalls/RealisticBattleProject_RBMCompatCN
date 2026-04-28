@@ -12,7 +12,7 @@
     <DependedModule Id="StoryMode" DependentVersion="v1.3.15" Optional="false"/>
 	<DependedModule Id="CustomBattle" DependentVersion="v1.3.15" Optional="false"/>
 	<DependedModule Id="BirthAndDeath" DependentVersion="v1.3.15" Optional="true"/>
-    <DependedModule Id="NavalDLC" DependentVersion="v1.2.1" Optional="false"/>
+    <DependedModule Id="NavalDLC" Optional="false"/>
 	<DependedModule Id="RBM_CompatCN" DependentVersion="v4.2.6.1" Optional="false"/>
 	<DependedModule Id="RTSCamera" Optional="true"/>
 	<DependedModule Id="RTSCamera.CommandSystem" Optional="true"/>

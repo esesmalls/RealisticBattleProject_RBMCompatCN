@@ -67,6 +67,10 @@
 	<string id="RBM_COM_035" text="B" />
 	<string id="RBM_COM_036" text="RBM Stats" />
 	<string id="RBM_COM_037" text="Hover" />
+	<string id="RBM_COM_038" text="Horse Head Armor" />
+	<string id="RBM_COM_039" text="Horse Neck / Front Armor" />
+	<string id="RBM_COM_040" text="Horse Rear Armor" />
+	<string id="RBM_COM_041" text="Horse Leg Armor" />
 	<!-- Config Module Strings -->
 	<string id="RBM_CON_001" text="Inactive" />
 	<string id="RBM_CON_002" text="Active (Recommended)" />

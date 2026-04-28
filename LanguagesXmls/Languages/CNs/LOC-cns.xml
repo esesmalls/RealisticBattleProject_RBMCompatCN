@@ -67,6 +67,10 @@
 	<string id="RBM_COM_035" text="钝" />
 	<string id="RBM_COM_036" text="RBM统计" />
 	<string id="RBM_COM_037" text="悬停显示" />
+	<string id="RBM_COM_038" text="马头护甲" />
+	<string id="RBM_COM_039" text="马颈/前身护甲" />
+	<string id="RBM_COM_040" text="马后身护甲" />
+	<string id="RBM_COM_041" text="马腿护甲" />
 	<!-- Config Module Strings -->
 	<string id="RBM_CON_001" text="未激活" />
 	<string id="RBM_CON_002" text="激活(推荐)" />

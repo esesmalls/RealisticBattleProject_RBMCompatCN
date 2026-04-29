@@ -1,4 +1,4 @@
-﻿using HarmonyLib;
+using HarmonyLib;
 using RBM.AgentStatusBar;
 using RBMAI;
 using RBMCombat;
@@ -74,7 +74,7 @@ namespace RBM
             if (RBMConfig.RBMConfig.rbmAiEnabled)
             {
                 RBMAiPatcher.DoStanceOnlyPatching();
-                RBMConfig.SelectiveDebug.Log("PATCH", "Posture/stamina patches enabled; battlefield AI tactics disabled.");
+                RBMConfig.SelectiveDebug.Log("PATCH", "Posture/stamina hooks enabled. Optional AgentAi weapon-skill speed patch follows RBMConfig.rbmAiWeaponSkillSpeedOverride. RBM formation/tactic AI not registered.");
             }
             else
             {
@@ -84,7 +84,7 @@ namespace RBM
             if (RBMConfig.RBMConfig.rbmCombatEnabled)
             {
                 RBMCombatPatcher.DoPatching(ref HarmonyModules.rbmcombatHarmony);
-                RBMConfig.SelectiveDebug.Log("PATCH", "Combat patches enabled; bow/crossbow fire-rate changes disabled by compat guards.");
+                RBMConfig.SelectiveDebug.Log("PATCH", "Combat patches enabled; skill-scaled melee magnitude, damage, and visual weapon stats are active. Bow/crossbow fire-rate changes remain disabled by compat guards.");
             }
             else
             {

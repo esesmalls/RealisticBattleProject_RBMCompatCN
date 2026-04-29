@@ -1,4 +1,4 @@
-﻿using HarmonyLib;
+using HarmonyLib;
 using System;
 using System.Linq;
 using System.Reflection;
@@ -26,11 +26,15 @@ namespace RBMCombat
         [HarmonyPatch("CalculateBaseMeleeBlowMagnitude")]
         public class CalculateBaseMeleeBlowMagnitudePatch
         {
+            private static int _lastMainAgentSwingLogSecond = -1;
+            private static int _lastMainAgentThrustLogSecond = -1;
+
             public static bool Prefix(ref float __result, in AttackInformation attackInformation, StrikeType strikeType, float progressEffect, float impactPointAsPercent, float exraLinearSpeed)
             {
                 MissionWeapon weapon = attackInformation.AttackerWeapon;
                 WeaponComponentData currentUsageItem = weapon.CurrentUsageItem;
                 WeaponClass weaponClass = currentUsageItem.WeaponClass;
+                Agent attacker = attackInformation.AttackerAgent;
 
                 if (strikeType == StrikeType.Thrust)
                 {
@@ -53,8 +57,6 @@ namespace RBMCombat
 
                     if (weapon.Item != null && weapon.CurrentUsageItem != null)
                     {
-                        Agent attacker = attackInformation.AttackerAgent;
-
                         if (attacker != null)
                         {
                             bool isNonTipHit = false;
@@ -168,6 +170,23 @@ namespace RBMCombat
                                 thrustMagnitude *= 0.2f;
                             }
                             __result = thrustMagnitude;
+                            if (RBMConfig.RBMConfig.developerMode && attacker.IsMainAgent)
+                            {
+                                int currentSecond = Mission.Current != null ? (int)Mission.Current.CurrentTime : -1;
+                                if (currentSecond != _lastMainAgentThrustLogSecond)
+                                {
+                                    _lastMainAgentThrustLogSecond = currentSecond;
+                                    RBMConfig.SelectiveDebug.Log(
+                                        "COMBAT_MAG",
+                                        "MainAgent thrust magnitude: weaponClass=" + weaponClass +
+                                        ", progress=" + progressEffect.ToString("F3") +
+                                        ", impact=" + impactPointAsPercent.ToString("F3") +
+                                        ", nonTip=" + isNonTipHit +
+                                        ", thrustSpeed=" + thrustWeaponSpeed.ToString("F3") +
+                                        ", extraLinear=" + exraLinearSpeed.ToString("F3") +
+                                        ", result=" + thrustMagnitude.ToString("F3"));
+                                }
+                            }
                             return false;
                         }
                     }
@@ -179,7 +198,6 @@ namespace RBMCombat
 
                 if (weapon.Item != null && weapon.CurrentUsageItem != null)
                 {
-                    Agent attacker = attackInformation.AttackerAgent;
                     SkillObject skill = weapon.CurrentUsageItem.RelevantSkill;
                     int ef = MissionGameModels.Current.AgentStatCalculateModel.GetEffectiveSkill(attacker, skill);
                     float effectiveSkillDR = Utilities.GetEffectiveSkillWithDR(ef);
@@ -243,6 +261,22 @@ namespace RBMCombat
                 newValue = CombatStatCalculator.CalculateStrikeMagnitudeForSwing(swingSpeed, impactPointAsPercent3, weapon.Item.Weight,
                             currentUsageItem.GetRealWeaponLength(), currentUsageItem.TotalInertia, currentUsageItem.CenterOfMass, exraLinearSpeed);
                 __result = newValue;
+                if (RBMConfig.RBMConfig.developerMode && attacker != null && attacker.IsMainAgent)
+                {
+                    int currentSecond = Mission.Current != null ? (int)Mission.Current.CurrentTime : -1;
+                    if (currentSecond != _lastMainAgentSwingLogSecond)
+                    {
+                        _lastMainAgentSwingLogSecond = currentSecond;
+                        RBMConfig.SelectiveDebug.Log(
+                            "COMBAT_MAG",
+                            "MainAgent swing magnitude: weaponClass=" + weaponClass +
+                            ", progress=" + progressEffect.ToString("F3") +
+                            ", impact=" + impactPointAsPercent3.ToString("F3") +
+                            ", swingSpeed=" + swingSpeed.ToString("F3") +
+                            ", extraLinear=" + exraLinearSpeed.ToString("F3") +
+                            ", result=" + newValue.ToString("F3"));
+                    }
+                }
                 return false;
             }
         }
@@ -854,18 +888,36 @@ namespace RBMCombat
             private static readonly MethodInfo methodAddIntProperty = typeof(ItemMenuVM).GetMethod("AddIntProperty", BindingFlags.NonPublic | BindingFlags.Instance);
             private static readonly MethodInfo methodCreateProperty = typeof(ItemMenuVM).GetMethod("CreateProperty", BindingFlags.NonPublic | BindingFlags.Instance);
 
+            private static bool HasWeaponUsage(EquipmentElement weapon, int usageIndex)
+            {
+                return !weapon.IsEmpty &&
+                       weapon.Item != null &&
+                       weapon.Item.Weapons != null &&
+                       usageIndex >= 0 &&
+                       usageIndex < weapon.Item.Weapons.Count &&
+                       weapon.Item.GetWeaponWithUsageIndex(usageIndex) != null;
+            }
+
             private static void Postfix(ref ItemMenuVM __instance, in EquipmentElement targetWeapon, int targetWeaponUsageIndex, EquipmentElement comparedWeapon, int comparedWeaponUsageIndex)
             {
+                if (__instance == null || __instance.TargetItemProperties == null || !HasWeaponUsage(targetWeapon, targetWeaponUsageIndex))
+                {
+                    return;
+                }
+
+                bool hasComparedWeapon = HasWeaponUsage(comparedWeapon, comparedWeaponUsageIndex);
+                EquipmentElement rbmComparedWeapon = hasComparedWeapon ? comparedWeapon : targetWeapon;
+                int rbmComparedWeaponUsageIndex = hasComparedWeapon ? comparedWeaponUsageIndex : targetWeaponUsageIndex;
 
                 if (!targetWeapon.IsEmpty && targetWeapon.Item.GetWeaponWithUsageIndex(targetWeaponUsageIndex) != null && targetWeapon.Item.GetWeaponWithUsageIndex(targetWeaponUsageIndex).IsShield)
                 {
-                    if (comparedWeapon.IsEmpty)
+                    if (!hasComparedWeapon)
                     {
                         methodAddIntProperty.Invoke(__instance, new object[] { new TextObject("{=RBM_COM_022}Shield Armor: "), targetWeapon.GetModifiedBodyArmor(), targetWeapon.GetModifiedBodyArmor() });
                     }
                     else
                     {
-                        methodAddIntProperty.Invoke(__instance, new object[] { new TextObject("{=RBM_COM_022}Shield Armor: "), targetWeapon.GetModifiedBodyArmor(), comparedWeapon.GetModifiedBodyArmor() });
+                        methodAddIntProperty.Invoke(__instance, new object[] { new TextObject("{=RBM_COM_022}Shield Armor: "), targetWeapon.GetModifiedBodyArmor(), rbmComparedWeapon.GetModifiedBodyArmor() });
                     }
                 }
                 if (!targetWeapon.IsEmpty && targetWeapon.Item.GetWeaponWithUsageIndex(targetWeaponUsageIndex) != null && targetWeapon.Item.GetWeaponWithUsageIndex(targetWeaponUsageIndex).IsRangedWeapon)
@@ -1106,7 +1158,7 @@ namespace RBMCombat
                 }
                 if (!targetWeapon.IsEmpty && targetWeapon.Item.GetWeaponWithUsageIndex(targetWeaponUsageIndex) != null && targetWeapon.Item.GetWeaponWithUsageIndex(targetWeaponUsageIndex).IsMeleeWeapon)
                 {
-                    GetRBMMeleeWeaponStats(targetWeapon, targetWeaponUsageIndex, comparedWeapon, comparedWeaponUsageIndex, out int relevantSkill, out float swingSpeed, out float swingSpeedCompred, out float thrustSpeed, out float thrustSpeedCompred, out float sweetSpotOut, out float sweetSpotComparedOut,
+                    GetRBMMeleeWeaponStats(targetWeapon, targetWeaponUsageIndex, rbmComparedWeapon, rbmComparedWeaponUsageIndex, out int relevantSkill, out float swingSpeed, out float swingSpeedCompred, out float thrustSpeed, out float thrustSpeedCompred, out float sweetSpotOut, out float sweetSpotComparedOut,
                     out string swingCombinedStringOut, out string swingCombinedStringComparedOut, out string thrustCombinedStringOut, out string thrustCombinedStringComparedOut,
                     out float swingDamageFactor, out float swingDamageFactorCompared, out float thrustDamageFactor, out float thrustDamageFactorCompared);
 
@@ -1129,7 +1181,7 @@ namespace RBMCombat
                             methodCreateProperty.Invoke(__instance, new object[] { __instance.TargetItemProperties, "", new TextObject("{=QeToaiLt}Swing Damage").ToString() + " (" + new TextObject("{=RBM_COM_037}Hover").ToString() + ")", 1, null });
 
                             __instance.TargetItemProperties[__instance.TargetItemProperties.Count - 1].PropertyHint = new HintViewModel(new TextObject(swingCombinedStringOut));
-                            if (!comparedWeapon.IsEmpty)
+                            if (hasComparedWeapon && __instance.ComparedItemProperties != null)
                             {
                                 methodCreateProperty.Invoke(__instance, new object[] { __instance.ComparedItemProperties, "", new TextObject("{=QeToaiLt}Swing Damage").ToString() + " (" + new TextObject("{=RBM_COM_037}Hover").ToString() + ")", 1, null });
                                 __instance.ComparedItemProperties[__instance.ComparedItemProperties.Count - 1].PropertyHint = new HintViewModel(new TextObject(swingCombinedStringComparedOut));
@@ -1141,7 +1193,7 @@ namespace RBMCombat
                             methodCreateProperty.Invoke(__instance, new object[] { __instance.TargetItemProperties, "", new TextObject("{=dO95yR9b}Thrust Damage").ToString() + " (" + new TextObject("{=RBM_COM_037}Hover").ToString() + ")", 1, null });
 
                             __instance.TargetItemProperties[__instance.TargetItemProperties.Count - 1].PropertyHint = new HintViewModel(new TextObject(thrustCombinedStringOut));
-                            if (!comparedWeapon.IsEmpty)
+                            if (hasComparedWeapon && __instance.ComparedItemProperties != null)
                             {
                                 methodCreateProperty.Invoke(__instance, new object[] { __instance.ComparedItemProperties, "", new TextObject("{=dO95yR9b}Thrust Damage").ToString() + " (" + new TextObject("{=RBM_COM_037}Hover").ToString() + ")", 1, null });
                                 __instance.ComparedItemProperties[__instance.ComparedItemProperties.Count - 1].PropertyHint = new HintViewModel(new TextObject(thrustCombinedStringComparedOut));

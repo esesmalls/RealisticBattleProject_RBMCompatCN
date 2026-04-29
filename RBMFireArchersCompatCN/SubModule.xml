@@ -1,0 +1,49 @@
+<Module>
+  <Name value="RBM FireArchers Compat CN"/>
+  <Id value="RBMFireArchersCompatCN"/>
+  <Version value="v1.0.0"/>
+  <DefaultModule value="false"/>
+  <SingleplayerModule value="true"/>
+  <DependedModules>
+    <DependedModule Id="Native" Optional="false"/>
+    <DependedModule Id="SandBoxCore" Optional="false"/>
+    <DependedModule Id="Sandbox" Optional="false"/>
+    <DependedModule Id="StoryMode" Optional="false"/>
+    <DependedModule Id="CustomBattle" Optional="false"/>
+    <DependedModule Id="Bannerlord.Harmony" Optional="true"/>
+    <DependedModule Id="RBM_CompatCN" Optional="false"/>
+    <DependedModule Id="FireArchers" Optional="false"/>
+    <DependedModule Id="SpecialTroopsPlus" Optional="false"/>
+  </DependedModules>
+  <SubModules>
+    <SubModule>
+      <Name value="RBMFireArchersCompatCN"/>
+      <DLLName value="RBMFireArchersCompatCN.dll"/>
+      <SubModuleClassType value="RBMFireArchersCompatCN.SubModule"/>
+      <Tags>
+        <Tag key="DedicatedServerType" value="none"/>
+        <Tag key="IsNoRenderModeElement" value="false"/>
+      </Tags>
+    </SubModule>
+  </SubModules>
+  <Xmls>
+    <XmlNode>
+      <XmlName id="Items" path="ModuleData/RBMFireArchersCompat_items"/>
+      <IncludedGameTypes>
+        <GameType value="Campaign"/>
+        <GameType value="CampaignStoryMode"/>
+        <GameType value="CustomGame"/>
+        <GameType value="EditorGame"/>
+      </IncludedGameTypes>
+    </XmlNode>
+    <XmlNode>
+      <XmlName id="NPCCharacters" path="ModuleData/RBMFireArchersCompat_troops"/>
+      <IncludedGameTypes>
+        <GameType value="Campaign"/>
+        <GameType value="CampaignStoryMode"/>
+        <GameType value="CustomGame"/>
+        <GameType value="EditorGame"/>
+      </IncludedGameTypes>
+    </XmlNode>
+  </Xmls>
+</Module>

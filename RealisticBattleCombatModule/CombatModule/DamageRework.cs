@@ -185,6 +185,8 @@ namespace RBMCombat
         [HarmonyPatch("ComputeBlowDamage")]
         public class OverrideDamageCalc
         {
+            private static int _lastMainAgentDamageLogSecond = -1;
+
             private static bool Prefix(ref AttackInformation attackInformation, ref AttackCollisionData attackCollisionData, WeaponComponentData attackerWeapon, ref DamageTypes damageType, float magnitude, int speedBonus, bool cancelDamage, out int inflictedDamage, out int absorbedByArmor, out bool isSneakAttack)
             {
                 isSneakAttack = false;
@@ -543,6 +545,30 @@ namespace RBMCombat
 
                 int absoluteDamage = MBMath.ClampInt(MathF.Floor(Utilities.RBMComputeDamage(weaponType, damageType, magnitude, 0f, victimAgentAbsorbedDamageRatio, out _, out _, weaponDamageFactor) * dmgMultiplier), 0, 2000);
                 absorbedByArmor = absoluteDamage - inflictedDamage;
+
+                if (RBMConfig.RBMConfig.developerMode && (attackInformation.IsAttackerPlayer || attackInformation.IsVictimPlayer))
+                {
+                    int currentSecond = Mission.Current != null ? (int)Mission.Current.CurrentTime : -1;
+                    if (currentSecond != _lastMainAgentDamageLogSecond)
+                    {
+                        _lastMainAgentDamageLogSecond = currentSecond;
+                        RBMConfig.SelectiveDebug.Log(
+                            "COMBAT_DMG",
+                            "ComputeBlowDamage: strikeType=" + ((StrikeType)attackCollisionData.StrikeType) +
+                            ", damageType=" + damageType +
+                            ", weaponType=" + weaponType +
+                            ", baseMag=" + attackCollisionData.BaseMagnitude.ToString("F3") +
+                            ", finalMag=" + magnitude.ToString("F3") +
+                            ", armor=" + armorAmount.ToString("F3") +
+                            ", weaponFactor=" + weaponDamageFactor.ToString("F3") +
+                            ", dmgMultiplier=" + dmgMultiplier.ToString("F3") +
+                            ", stealthMultiplier=" + stealthDmgMultiplier.ToString("F3") +
+                            ", inflicted=" + inflictedDamage +
+                            ", absorbed=" + absorbedByArmor +
+                            ", attackerPlayer=" + attackInformation.IsAttackerPlayer +
+                            ", victimPlayer=" + attackInformation.IsVictimPlayer);
+                    }
+                }
 
                 return false;
             }

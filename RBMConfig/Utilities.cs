@@ -237,6 +237,8 @@ namespace RBMConfig
             PostureGUIEnabled.InnerText = RBMConfig.postureGUIEnabled ? "1" : "0";
             XmlElement VanillaCombatAi = xmlconfig.CreateElement("VanillaCombatAi");
             VanillaCombatAi.InnerText = RBMConfig.vanillaCombatAi ? "1" : "0";
+            XmlElement WeaponSkillSpeedOverride = xmlconfig.CreateElement("WeaponSkillSpeedOverride");
+            WeaponSkillSpeedOverride.InnerText = RBMConfig.rbmAiWeaponSkillSpeedOverride ? "1" : "0";
             XmlElement PlayerPostureMultiplier = xmlconfig.CreateElement("PlayerPostureMultiplier");
             PlayerPostureMultiplier.InnerText = getPostureMultiplier(RBMConfig.playerPostureMultiplier);
 
@@ -246,6 +248,7 @@ namespace RBMConfig
             RBMAI.AppendChild(PlayerPostureMultiplier);
             RBMAI.AppendChild(PostureGUIEnabled);
             RBMAI.AppendChild(VanillaCombatAi);
+            RBMAI.AppendChild(WeaponSkillSpeedOverride);
             Config.AppendChild(RBMAI);
 
             //RBM combat

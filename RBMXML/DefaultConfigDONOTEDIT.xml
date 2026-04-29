@@ -7,6 +7,7 @@
     <PlayerPostureMultiplier>0</PlayerPostureMultiplier>
     <PostureGUIEnabled>1</PostureGUIEnabled>
     <VanillaCombatAi>0</VanillaCombatAi>
+    <WeaponSkillSpeedOverride>1</WeaponSkillSpeedOverride>
   </RBMAI>
   <RBMTournament>
     <Enabled>1</Enabled>

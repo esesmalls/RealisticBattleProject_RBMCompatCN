@@ -96,6 +96,8 @@
 	<string id="RBM_CON_031" text="Removed; vanilla battlefield AI is always used" />
 	<string id="RBM_CON_032" text="(Posture/Stamina only)" />
 	<string id="RBM_CON_033" text="Debug logging" />
+	<string id="RBM_CON_034" text="RBM weapon skill to attack speed" />
+	<string id="RBM_CON_035" text="Uses the RBM curve for how melee weapon skills affect swing and thrust ready speed. Does not enable RBM formation or battle tactics AI." />
 	<!-- Tournament Module Strings -->
 	<string id="RBM_TOU_001" text="Main tournament" />
 	<string id="RBM_TOU_002" text="Lower tier tournament: Tier {TIER}" />

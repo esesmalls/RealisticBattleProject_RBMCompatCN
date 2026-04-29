@@ -1,4 +1,4 @@
-﻿using TaleWorlds.Library;
+using TaleWorlds.Library;
 using TaleWorlds.Localization;
 
 public class TextViewModel : ViewModel
@@ -16,6 +16,7 @@ public class TextViewModel : ViewModel
         set
         {
             _textObject = value;
+            Text = _textObject?.ToString() ?? string.Empty;
         }
     }
 
@@ -44,6 +45,6 @@ public class TextViewModel : ViewModel
     public override void RefreshValues()
     {
         base.RefreshValues();
-        TextObject = TextObject;
+        Text = TextObject?.ToString() ?? string.Empty;
     }
 }

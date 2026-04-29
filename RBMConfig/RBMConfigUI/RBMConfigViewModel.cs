@@ -1,4 +1,4 @@
-﻿// CunningLords.Interaction.CunningLordsMenuViewModel
+// CunningLords.Interaction.CunningLordsMenuViewModel
 using System.Collections.Generic;
 using TaleWorlds.Core.ViewModelCollection.Selector;
 using TaleWorlds.Library;
@@ -50,10 +50,16 @@ namespace RBMConfig
         public TextViewModel BetterArrowVisualsText { get; }
         public SelectorVM<SelectorItemVM> BetterArrowVisuals { get; }
 
+        public TextViewModel RBMCombatEnabledText { get; }
         public SelectorVM<SelectorItemVM> RBMCombatEnabled { get; }
 
+        public TextViewModel RBMAIEnabledText { get; }
         public SelectorVM<SelectorItemVM> RBMAIEnabled { get; }
 
+        public TextViewModel WeaponSkillSpeedOverrideText { get; }
+        public SelectorVM<SelectorItemVM> WeaponSkillSpeedOverride { get; }
+
+        public TextViewModel RBMTournamentEnabledText { get; }
         public SelectorVM<SelectorItemVM> RBMTournamentEnabled { get; }
 
         public TextViewModel DebugLoggingEnabledText { get; }
@@ -195,6 +201,15 @@ namespace RBMConfig
         }
 
         [DataSourceProperty]
+        public string WeaponSkillSpeedt
+        {
+            get
+            {
+                return new TextObject("{=RBM_CON_034}RBM weapon skill to attack speed").ToString();
+            }
+        }
+
+        [DataSourceProperty]
         public string HitStopt
         {
             get
@@ -224,6 +239,9 @@ namespace RBMConfig
         [DataSourceProperty]
         public bool IsStaminaSelectable => PostureSystemEnabled.SelectedIndex == 1;
 
+        [DataSourceProperty]
+        public bool IsWeaponSkillSpeedOverrideSelectable => RBMAIEnabled != null && RBMAIEnabled.SelectedIndex == 1;
+
         private void OnPostureSystemChanged(SelectorVM<SelectorItemVM> selector)
         {
             if (StaminaSystemEnabled == null)
@@ -235,6 +253,11 @@ namespace RBMConfig
                 StaminaSystemEnabled.SelectedIndex = 0;
             }
             OnPropertyChanged("IsStaminaSelectable");
+        }
+
+        private void OnRBMAIEnabledChanged(SelectorVM<SelectorItemVM> selector)
+        {
+            OnPropertyChanged("IsWeaponSkillSpeedOverrideSelectable");
         }
 
         [DataSourceProperty]
@@ -434,22 +457,22 @@ namespace RBMConfig
                 PostureGUIEnabled.SelectedIndex = 0;
             }
 
-            if (RBMConfig.vanillaCombatAi)
-            {
-                VanillaCombatAi.SelectedIndex = 1;
-            }
-            else
-            {
-                VanillaCombatAi.SelectedIndex = 0;
-            }
+            VanillaCombatAi.SelectedIndex = 0;
 
             List<string> rbmCombatEnabledOptions = new List<string> { new TextObject("{=1JlzQIXE}Disabled").ToString(), new TextObject("{=tsPjK1Ke}Enabled").ToString() + " (" + new TextObject("{=fMSYE6Ii}Default").ToString() + ")" };
+            RBMCombatEnabledText = new TextViewModel(new TextObject("RBM Combat"));
             RBMCombatEnabled = new SelectorVM<SelectorItemVM>(rbmCombatEnabledOptions, 0, null);
 
+            List<string> weaponSkillSpeedOptions = new List<string> { new TextObject("{=1JlzQIXE}Disabled").ToString(), new TextObject("{=tsPjK1Ke}Enabled").ToString() + " (" + new TextObject("{=fMSYE6Ii}Default").ToString() + ")" };
+            WeaponSkillSpeedOverrideText = new TextViewModel(new TextObject("{=RBM_CON_035}Uses the RBM curve for how melee weapon skills affect swing and thrust ready speed. Does not enable RBM formation or battle tactics AI."));
+            WeaponSkillSpeedOverride = new SelectorVM<SelectorItemVM>(weaponSkillSpeedOptions, 0, null);
+
             List<string> rbmAiEnabledOptions = new List<string> { new TextObject("{=1JlzQIXE}Disabled").ToString(), new TextObject("{=tsPjK1Ke}Enabled").ToString() + " " + new TextObject("{=RBM_CON_032}(Posture/Stamina only)").ToString() + " (" + new TextObject("{=fMSYE6Ii}Default").ToString() + ")" };
-            RBMAIEnabled = new SelectorVM<SelectorItemVM>(rbmAiEnabledOptions, 0, null);
+            RBMAIEnabledText = new TextViewModel(new TextObject("RBM AI"));
+            RBMAIEnabled = new SelectorVM<SelectorItemVM>(rbmAiEnabledOptions, 0, OnRBMAIEnabledChanged);
 
             List<string> rbmTournamentEnabledOptions = new List<string> { new TextObject("{=1JlzQIXE}Disabled").ToString(), new TextObject("{=tsPjK1Ke}Enabled").ToString() + " (" + new TextObject("{=fMSYE6Ii}Default").ToString() + ")" };
+            RBMTournamentEnabledText = new TextViewModel(new TextObject("RBM Tournament"));
             RBMTournamentEnabled = new SelectorVM<SelectorItemVM>(rbmTournamentEnabledOptions, 0, null);
 
             List<string> debugLoggingOptions = new List<string> { new TextObject("{=1JlzQIXE}Disabled").ToString() + " (" + new TextObject("{=fMSYE6Ii}Default").ToString() + ")", new TextObject("{=tsPjK1Ke}Enabled").ToString() };
@@ -474,6 +497,15 @@ namespace RBMConfig
                 RBMAIEnabled.SelectedIndex = 0;
             }
 
+            if (RBMConfig.rbmAiWeaponSkillSpeedOverride)
+            {
+                WeaponSkillSpeedOverride.SelectedIndex = 1;
+            }
+            else
+            {
+                WeaponSkillSpeedOverride.SelectedIndex = 0;
+            }
+
             if (RBMConfig.rbmTournamentEnabled)
             {
                 RBMTournamentEnabled.SelectedIndex = 1;
@@ -485,6 +517,7 @@ namespace RBMConfig
 
             DebugLoggingEnabled.SelectedIndex = RBMConfig.developerMode ? 1 : 0;
 
+            OnPropertyChanged("IsWeaponSkillSpeedOverrideSelectable");
         }
 
         public override void RefreshValues()
@@ -602,6 +635,8 @@ namespace RBMConfig
             {
                 RBMConfig.rbmAiEnabled = true;
             }
+
+            RBMConfig.rbmAiWeaponSkillSpeedOverride = WeaponSkillSpeedOverride.SelectedIndex == 1;
 
             if (RBMTournamentEnabled.SelectedIndex == 0)
             {

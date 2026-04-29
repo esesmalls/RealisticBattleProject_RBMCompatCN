@@ -170,6 +170,7 @@
   <!-- Files & Classes -->
   <ItemGroup>
     <Compile Include="AiModule\HitStopLogic.cs" />
+    <Compile Include="AiModule\SetWeaponSkillEffectsOnAgentPatch.cs" />
     <Compile Include="AiModule\Stance\Stance.cs" />
     <Compile Include="AiModule\Stance\AgentStances.cs" />
     <Compile Include="AiModule\Stance\StanceLogic.cs" />

@@ -30,7 +30,23 @@ namespace RBMAI
                 }
             }
 
-            RBMConfig.SelectiveDebug.Log("RBMAI", "Applied stance/posture-only patch set: " + patchedCount + " classes. Battlefield AI tactics remain vanilla.");
+            RBMConfig.SelectiveDebug.Log("RBMAI", "Applied posture/stance patch set: " + patchedCount + " class(es).");
+            if (RBMConfig.RBMConfig.rbmAiWeaponSkillSpeedOverride)
+            {
+                try
+                {
+                    harmony.CreateClassProcessor(typeof(SetWeaponSkillEffectsOnAgentPatch)).Patch();
+                    RBMConfig.SelectiveDebug.Log("RBMAI", "SetWeaponSkillEffectsOnAgent (RBM weapon skill speed) applied. Formation/tactic AI is not registered.");
+                }
+                catch (Exception e)
+                {
+                    RBMConfig.SelectiveDebug.Log("RBMAI", "SetWeaponSkillEffectsOnAgent failed: " + e);
+                }
+            }
+            else
+            {
+                RBMConfig.SelectiveDebug.Log("RBMAI", "Weapon skill speed override disabled in config; vanilla SetWeaponSkillEffectsOnAgent is used.");
+            }
         }
 
         public static void FirstPatch(ref Harmony rbmaiHarmony)

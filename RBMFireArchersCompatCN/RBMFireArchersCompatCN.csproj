@@ -1,0 +1,72 @@
+<Project ToolsVersion="15.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <PlatformTarget Condition=" '$(PlatformTarget)' == '' ">x64</PlatformTarget>
+    <ProjectGuid>{761D157D-951F-44DD-B09F-A9845B953542}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <RootNamespace>RBMFireArchersCompatCN</RootNamespace>
+    <AssemblyName>RBMFireArchersCompatCN</AssemblyName>
+    <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <ModuleOutputRoot Condition=" '$(SolutionDir)' != '' ">$(SolutionDir)..\RBMFireArchersCompatCN\</ModuleOutputRoot>
+    <ModuleOutputRoot Condition=" '$(SolutionDir)' == '' ">$(MSBuildProjectDirectory)\..\..\RBMFireArchersCompatCN\</ModuleOutputRoot>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>$(ModuleOutputRoot)bin\Win64_Shipping_Client\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>$(ModuleOutputRoot)bin\Win64_Shipping_Client\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="0Harmony, Version=2.4.2.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Lib.Harmony.2.4.2\lib\net472\0Harmony.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System" />
+    <Reference Include="TaleWorlds.CampaignSystem">
+      <HintPath>..\..\..\bin\Win64_Shipping_Client\TaleWorlds.CampaignSystem.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="TaleWorlds.Core">
+      <HintPath>..\..\..\bin\Win64_Shipping_Client\TaleWorlds.Core.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="TaleWorlds.Library">
+      <HintPath>..\..\..\bin\Win64_Shipping_Client\TaleWorlds.Library.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="TaleWorlds.MountAndBlade">
+      <HintPath>..\..\..\bin\Win64_Shipping_Client\TaleWorlds.MountAndBlade.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="TaleWorlds.ObjectSystem">
+      <HintPath>..\..\..\bin\Win64_Shipping_Client\TaleWorlds.ObjectSystem.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="SubModule.cs" />
+    <None Include="SubModule.xml" />
+    <None Include="ModuleData\RBMFireArchersCompat_items.xml" />
+    <None Include="ModuleData\RBMFireArchersCompat_troops.xml" />
+    <None Include="README_RBM_AMMO_MAPPING.md" />
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <Target Name="CopyModuleFiles" AfterTargets="Build">
+    <MakeDir Directories="$(ModuleOutputRoot)ModuleData" />
+    <Copy SourceFiles="SubModule.xml" DestinationFolder="$(ModuleOutputRoot)" />
+    <Copy SourceFiles="ModuleData\RBMFireArchersCompat_items.xml" DestinationFolder="$(ModuleOutputRoot)ModuleData" />
+    <Copy SourceFiles="ModuleData\RBMFireArchersCompat_troops.xml" DestinationFolder="$(ModuleOutputRoot)ModuleData" />
+    <Copy SourceFiles="README_RBM_AMMO_MAPPING.md" DestinationFolder="$(ModuleOutputRoot)" />
+  </Target>
+</Project>

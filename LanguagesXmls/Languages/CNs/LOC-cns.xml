@@ -99,6 +99,8 @@
 	<string id="RBM_CON_031" text="已移除；战场 AI 始终使用原版" />
 	<string id="RBM_CON_032" text="（仅架势/耐力）" />
 	<string id="RBM_CON_033" text="调试日志" />
+	<string id="RBM_CON_034" text="RBM 近战技能挥速" />
+	<string id="RBM_CON_035" text="以 RBM 曲线替代原版近战武器技能对挥击/刺击准备速度的影响。不会启用 RBM 编队与战场战术 AI。" />
 	<!-- Tournament Module Strings -->
 	<string id="RBM_TOU_001" text="竞技大赛" />
 	<string id="RBM_TOU_002" text="次级竞技赛: 段位 {TIER}" />

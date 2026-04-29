@@ -26,6 +26,8 @@ namespace RBMConfig
         public static float playerPostureMultiplier = 1f;
         public static bool postureGUIEnabled = true;
         public static bool vanillaCombatAi = false;
+        /// <summary>When RBMAI is enabled, applies AgentAi SetWeaponSkillEffectsOnAgent (RBM skill curve for swing/thrust ready speed). Does not register formation/tactics patches.</summary>
+        public static bool rbmAiWeaponSkillSpeedOverride = true;
 
         //RBMCombat
         public static bool realisticArrowArc = false;
@@ -130,6 +132,7 @@ namespace RBMConfig
             staminaEnabled = ReadOrCreate("/Config/RBMAI", "StaminaEnabled", "1").Equals("1");
             postureGUIEnabled = ReadOrCreate("/Config/RBMAI", "PostureGUIEnabled", "1").Equals("1");
             vanillaCombatAi = ReadOrCreate("/Config/RBMAI", "VanillaCombatAi", "0").Equals("1");
+            rbmAiWeaponSkillSpeedOverride = ReadOrCreate("/Config/RBMAI", "WeaponSkillSpeedOverride", "1").Equals("1");
             switch (ReadOrCreate("/Config/RBMAI", "PlayerPostureMultiplier", "0"))
             {
                 case "1": playerPostureMultiplier = 1.5f; break;
@@ -189,6 +192,7 @@ namespace RBMConfig
                 "CONFIG",
                 "Combat=" + rbmCombatEnabled +
                 ", PostureStamina=" + rbmAiEnabled +
+                ", WeaponSkillSpeed=" + rbmAiWeaponSkillSpeedOverride +
                 ", Tournament=" + rbmTournamentEnabled +
                 ", Posture=" + postureEnabled +
                 ", Stamina=" + staminaEnabled +
@@ -223,6 +227,7 @@ namespace RBMConfig
             setInnerTextBoolean(xmlConfig.SelectSingleNode("/Config/RBMAI/StaminaEnabled"), staminaEnabled);
             setInnerTextBoolean(xmlConfig.SelectSingleNode("/Config/RBMAI/PostureGUIEnabled"), postureGUIEnabled);
             setInnerTextBoolean(xmlConfig.SelectSingleNode("/Config/RBMAI/VanillaCombatAi"), vanillaCombatAi);
+            setInnerTextBoolean(xmlConfig.SelectSingleNode("/Config/RBMAI/WeaponSkillSpeedOverride"), rbmAiWeaponSkillSpeedOverride);
             switch (playerPostureMultiplier)
             {
                 case 1f:

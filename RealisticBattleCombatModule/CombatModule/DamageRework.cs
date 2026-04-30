@@ -1,4 +1,4 @@
-﻿using HarmonyLib;
+using HarmonyLib;
 using RBMAI;
 using SandBox.GameComponents;
 using SandBox.Missions.MissionLogics;
@@ -430,6 +430,11 @@ namespace RBMCombat
                 IAgentOriginBase attackerAgentOrigin = attackInformation.AttackerAgentOrigin;
                 Formation attackerFormation = attackInformation.AttackerFormation;
                 ItemModifier itemModifier = null;
+                float preSkillMagnitude = magnitude;
+                float postSkillMagnitude = magnitude;
+                float postStaminaMagnitude = magnitude;
+                float preStaminaArmorAmount = armorAmount;
+                float postStaminaArmorAmount = armorAmount;
                 if (!attackCollisionData.IsAlternativeAttack && !attackInformation.IsAttackerAgentMount && !attackCollisionData.IsFallDamage && attackerAgentOrigin != null && attackInformation.AttackerAgentCharacter != null && !attackCollisionData.IsMissile)
                 {
                     SkillObject skill = (attackerWeapon == null) ? DefaultSkills.Athletics : attackerWeapon.RelevantSkill;
@@ -452,6 +457,8 @@ namespace RBMCombat
                         }
                     }
                 }
+                postSkillMagnitude = magnitude;
+                preStaminaArmorAmount = armorAmount;
 
                 if (RBMConfig.RBMConfig.postureEnabled)
                 {
@@ -482,6 +489,8 @@ namespace RBMCombat
                         }
                     }
                 }
+                postStaminaMagnitude = magnitude;
+                postStaminaArmorAmount = armorAmount;
 
                 float dmgMultiplier = 1f;
 
@@ -557,9 +566,14 @@ namespace RBMCombat
                             "ComputeBlowDamage: strikeType=" + ((StrikeType)attackCollisionData.StrikeType) +
                             ", damageType=" + damageType +
                             ", weaponType=" + weaponType +
+                            ", preSkillMag=" + preSkillMagnitude.ToString("F3") +
+                            ", postSkillMag=" + postSkillMagnitude.ToString("F3") +
+                            ", postStaminaMag=" + postStaminaMagnitude.ToString("F3") +
                             ", baseMag=" + attackCollisionData.BaseMagnitude.ToString("F3") +
                             ", finalMag=" + magnitude.ToString("F3") +
+                            ", preStaminaArmor=" + preStaminaArmorAmount.ToString("F3") +
                             ", armor=" + armorAmount.ToString("F3") +
+                            ", postStaminaArmor=" + postStaminaArmorAmount.ToString("F3") +
                             ", weaponFactor=" + weaponDamageFactor.ToString("F3") +
                             ", dmgMultiplier=" + dmgMultiplier.ToString("F3") +
                             ", stealthMultiplier=" + stealthDmgMultiplier.ToString("F3") +

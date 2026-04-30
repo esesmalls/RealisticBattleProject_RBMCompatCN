@@ -308,34 +308,34 @@ namespace RBMConfig
             RefreshValues();
             //RbmConfigData data;
             List<string> troopOverhaulOnOff = new List<string> { new TextObject("{=RBM_CON_001}Inactive").ToString(), new TextObject("{=RBM_CON_002}Active (Recommended)").ToString(), };
-            ActiveTroopOverhaulText = new TextViewModel(new TextObject("Troop Overhaul"));
+            ActiveTroopOverhaulText = new TextViewModel(new TextObject("{=RBM_CON_003}Troop Overhaul"));
             ActiveTroopOverhaul = new SelectorVM<SelectorItemVM>(troopOverhaulOnOff, 0, null);
 
             List<string> rangedReloadSpeed = new List<string> { new TextObject("{=RBM_CON_004}Disabled: vanilla bow/crossbow fire rate").ToString() };
-            RangedReloadSpeedText = new TextViewModel(new TextObject("Ranged fire-rate changes"));
+            RangedReloadSpeedText = new TextViewModel(new TextObject("{=RBM_CON_007}Ranged fire-rate changes"));
             RangedReloadSpeed = new SelectorVM<SelectorItemVM>(rangedReloadSpeed, 0, null);
 
             List<string> passiveShoulderShields = new List<string> { new TextObject("{=1JlzQIXE}Disabled").ToString() + " (" + new TextObject("{=fMSYE6Ii}Default").ToString() + ")", new TextObject("{=tsPjK1Ke}Enabled").ToString() };
-            PassiveShoulderShieldsText = new TextViewModel(new TextObject("Passive Shoulder Shields"));
+            PassiveShoulderShieldsText = new TextViewModel(new TextObject("{=RBM_CON_008}Passive Shoulder Shields"));
             PassiveShoulderShields = new SelectorVM<SelectorItemVM>(passiveShoulderShields, 0, null);
 
             List<string> betterArrowVisuals = new List<string> { new TextObject("{=1JlzQIXE}Disabled").ToString(), new TextObject("{=tsPjK1Ke}Enabled").ToString() + " (" + new TextObject("{=fMSYE6Ii}Default").ToString() + ")" };
-            BetterArrowVisualsText = new TextViewModel(new TextObject("Better Arrow Visuals"));
+            BetterArrowVisualsText = new TextViewModel(new TextObject("{=RBM_CON_009}Better Arrow Visuals"));
             BetterArrowVisuals = new SelectorVM<SelectorItemVM>(betterArrowVisuals, 0, null);
 
             List<string> sneakAttackInstaKill = new List<string> { new TextObject("{=1JlzQIXE}Disabled").ToString() + " (" + new TextObject("{=fMSYE6Ii}Default").ToString() + ")", new TextObject("{=tsPjK1Ke}Enabled").ToString() };
-            SneakAttackInstaKillText = new TextViewModel(new TextObject("Sneak Attack Insta-Kill"));
+            SneakAttackInstaKillText = new TextViewModel(new TextObject("{=RBM_CON_023}Sneak Attack Insta-Kill"));
             SneakAttackInstaKill = new SelectorVM<SelectorItemVM>(sneakAttackInstaKill, 0, null);
 
             List<string> armorStatusUIEnabled = new List<string> { new TextObject("{=1JlzQIXE}Disabled").ToString(), new TextObject("{=tsPjK1Ke}Enabled").ToString() + " (" + new TextObject("{=fMSYE6Ii}Default").ToString() + ")", };
-            ArmorStatusUIEnabledText = new TextViewModel(new TextObject("Armor Status GUI"));
+            ArmorStatusUIEnabledText = new TextViewModel(new TextObject("{=RBM_CON_010}Armor Status GUI"));
             ArmorStatusUIEnabled = new SelectorVM<SelectorItemVM>(armorStatusUIEnabled, 0, null);
 
             List<string> realisticArrowArc = new List<string> { new TextObject("{=1JlzQIXE}Disabled").ToString() + " (" + new TextObject("{=fMSYE6Ii}Default").ToString() + ")", new TextObject("{=tsPjK1Ke}Enabled").ToString(), };
-            RealisticArrowArcText = new TextViewModel(new TextObject("Realistic Arrow Arc"));
+            RealisticArrowArcText = new TextViewModel(new TextObject("{=RBM_CON_011}Realistic Arrow Arc"));
             RealisticArrowArc = new SelectorVM<SelectorItemVM>(realisticArrowArc, 0, null);
 
-            ThrustModifierText = new TextViewModel(new TextObject("Thrust Modifier"));
+            ThrustModifierText = new TextViewModel(new TextObject("{=RBM_CON_021}Thrust weapon preference for AI (default at 0.05)"));
             ThrustModifier = new SelectorVM<SelectorItemVM>(thrustModifierList, 0, null);
 
             int i = 0;
@@ -399,27 +399,27 @@ namespace RBMConfig
             }
 
             List<string> hitStopOptions = new List<string> { new TextObject("{=1JlzQIXE}Disabled").ToString(), new TextObject("{=tsPjK1Ke}Enabled").ToString() + " (" + new TextObject("{=fMSYE6Ii}Default").ToString() + ")" };
-            HitStopEnabledText = new TextViewModel(new TextObject("Slow Motion in Combat"));
+            HitStopEnabledText = new TextViewModel(new TextObject("{=RBM_CON_022}Slow Motion in Combat"));
             HitStopEnabled = new SelectorVM<SelectorItemVM>(hitStopOptions, 0, null);
 
             List<string> postureOptions = new List<string> { new TextObject("{=1JlzQIXE}Disabled").ToString(), new TextObject("{=tsPjK1Ke}Enabled").ToString() + " (" + new TextObject("{=fMSYE6Ii}Default").ToString() + ")" };
-            PostureSystemEnabledText = new TextViewModel(new TextObject("Posture System"));
+            PostureSystemEnabledText = new TextViewModel(new TextObject("{=RBM_CON_012}Posture System"));
             PostureSystemEnabled = new SelectorVM<SelectorItemVM>(postureOptions, 0, OnPostureSystemChanged);
 
             List<string> staminaOptions = new List<string> { new TextObject("{=1JlzQIXE}Disabled").ToString(), new TextObject("{=tsPjK1Ke}Enabled").ToString() + " (" + new TextObject("{=fMSYE6Ii}Default").ToString() + ")" };
-            StaminaSystemEnabledText = new TextViewModel(new TextObject("Stamina System"));
+            StaminaSystemEnabledText = new TextViewModel(new TextObject("{=RBM_CON_030}Stamina System (requires Posture)"));
             StaminaSystemEnabled = new SelectorVM<SelectorItemVM>(staminaOptions, 0, null);
 
             List<string> playerPostureMultiplierOptions = new List<string> { "1x (" + new TextObject("{=fMSYE6Ii}Default").ToString() + ")", "1.5x", "2x" };
-            PlayerPostureMultiplierText = new TextViewModel(new TextObject("Player Posture Multiplier"));
+            PlayerPostureMultiplierText = new TextViewModel(new TextObject("{=RBM_CON_013}Player Posture Multiplier"));
             PlayerPostureMultiplier = new SelectorVM<SelectorItemVM>(playerPostureMultiplierOptions, 0, null);
 
             List<string> postureGUIOptions = new List<string> { new TextObject("{=1JlzQIXE}Disabled").ToString(), new TextObject("{=tsPjK1Ke}Enabled").ToString() + " (" + new TextObject("{=fMSYE6Ii}Default").ToString() + ")" };
-            PostureGUIEnabledText = new TextViewModel(new TextObject("Posture GUI"));
+            PostureGUIEnabledText = new TextViewModel(new TextObject("{=RBM_CON_014}Posture GUI"));
             PostureGUIEnabled = new SelectorVM<SelectorItemVM>(postureGUIOptions, 0, null);
 
             List<string> vanillaCombatAiOptions = new List<string> { new TextObject("{=RBM_CON_031}Removed; vanilla battlefield AI is always used").ToString() };
-            VanillaCombatAiText = new TextViewModel(new TextObject("Battlefield AI tactics removed"));
+            VanillaCombatAiText = new TextViewModel(new TextObject("{=RBM_CON_015}Battlefield AI tactics removed"));
             VanillaCombatAi = new SelectorVM<SelectorItemVM>(vanillaCombatAiOptions, 0, null);
 
             if (RBMConfig.playerPostureMultiplier == 1f)
@@ -460,23 +460,23 @@ namespace RBMConfig
             VanillaCombatAi.SelectedIndex = 0;
 
             List<string> rbmCombatEnabledOptions = new List<string> { new TextObject("{=1JlzQIXE}Disabled").ToString(), new TextObject("{=tsPjK1Ke}Enabled").ToString() + " (" + new TextObject("{=fMSYE6Ii}Default").ToString() + ")" };
-            RBMCombatEnabledText = new TextViewModel(new TextObject("RBM Combat"));
+            RBMCombatEnabledText = new TextViewModel(new TextObject("{=RBM_CON_016}RBM Combat"));
             RBMCombatEnabled = new SelectorVM<SelectorItemVM>(rbmCombatEnabledOptions, 0, null);
 
             List<string> weaponSkillSpeedOptions = new List<string> { new TextObject("{=1JlzQIXE}Disabled").ToString(), new TextObject("{=tsPjK1Ke}Enabled").ToString() + " (" + new TextObject("{=fMSYE6Ii}Default").ToString() + ")" };
-            WeaponSkillSpeedOverrideText = new TextViewModel(new TextObject("{=RBM_CON_035}Uses the RBM curve for how melee weapon skills affect swing and thrust ready speed. Does not enable RBM formation or battle tactics AI."));
+            WeaponSkillSpeedOverrideText = new TextViewModel(new TextObject("{=RBM_CON_034}RBM weapon skill to attack speed"));
             WeaponSkillSpeedOverride = new SelectorVM<SelectorItemVM>(weaponSkillSpeedOptions, 0, null);
 
             List<string> rbmAiEnabledOptions = new List<string> { new TextObject("{=1JlzQIXE}Disabled").ToString(), new TextObject("{=tsPjK1Ke}Enabled").ToString() + " " + new TextObject("{=RBM_CON_032}(Posture/Stamina only)").ToString() + " (" + new TextObject("{=fMSYE6Ii}Default").ToString() + ")" };
-            RBMAIEnabledText = new TextViewModel(new TextObject("RBM AI"));
+            RBMAIEnabledText = new TextViewModel(new TextObject("{=RBM_CON_018}Posture / Stamina"));
             RBMAIEnabled = new SelectorVM<SelectorItemVM>(rbmAiEnabledOptions, 0, OnRBMAIEnabledChanged);
 
             List<string> rbmTournamentEnabledOptions = new List<string> { new TextObject("{=1JlzQIXE}Disabled").ToString(), new TextObject("{=tsPjK1Ke}Enabled").ToString() + " (" + new TextObject("{=fMSYE6Ii}Default").ToString() + ")" };
-            RBMTournamentEnabledText = new TextViewModel(new TextObject("RBM Tournament"));
+            RBMTournamentEnabledText = new TextViewModel(new TextObject("{=RBM_CON_019}RBM Tournament"));
             RBMTournamentEnabled = new SelectorVM<SelectorItemVM>(rbmTournamentEnabledOptions, 0, null);
 
             List<string> debugLoggingOptions = new List<string> { new TextObject("{=1JlzQIXE}Disabled").ToString() + " (" + new TextObject("{=fMSYE6Ii}Default").ToString() + ")", new TextObject("{=tsPjK1Ke}Enabled").ToString() };
-            DebugLoggingEnabledText = new TextViewModel(new TextObject("Debug logging"));
+            DebugLoggingEnabledText = new TextViewModel(new TextObject("{=RBM_CON_033}Debug logging"));
             DebugLoggingEnabled = new SelectorVM<SelectorItemVM>(debugLoggingOptions, 0, null);
 
             if (RBMConfig.rbmCombatEnabled)

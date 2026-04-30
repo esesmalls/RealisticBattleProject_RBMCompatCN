@@ -170,7 +170,7 @@ namespace RBMCombat
                                 thrustMagnitude *= 0.2f;
                             }
                             __result = thrustMagnitude;
-                            if (RBMConfig.RBMConfig.developerMode && attacker.IsMainAgent)
+                            if (RBMConfig.RBMConfig.developerMeleeDebug && attacker.IsMainAgent)
                             {
                                 int currentSecond = Mission.Current != null ? (int)Mission.Current.CurrentTime : -1;
                                 if (currentSecond != _lastMainAgentThrustLogSecond)
@@ -261,7 +261,7 @@ namespace RBMCombat
                 newValue = CombatStatCalculator.CalculateStrikeMagnitudeForSwing(swingSpeed, impactPointAsPercent3, weapon.Item.Weight,
                             currentUsageItem.GetRealWeaponLength(), currentUsageItem.TotalInertia, currentUsageItem.CenterOfMass, exraLinearSpeed);
                 __result = newValue;
-                if (RBMConfig.RBMConfig.developerMode && attacker != null && attacker.IsMainAgent)
+                if (RBMConfig.RBMConfig.developerMeleeDebug && attacker != null && attacker.IsMainAgent)
                 {
                     int currentSecond = Mission.Current != null ? (int)Mission.Current.CurrentTime : -1;
                     if (currentSecond != _lastMainAgentSwingLogSecond)

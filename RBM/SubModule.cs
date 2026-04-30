@@ -117,6 +117,11 @@ namespace RBM
 
         protected override void OnApplicationTick(float dt)
         {
+            if (RBMConfig.RBMConfig.battlePerfDebugEnabled && Mission.Current != null)
+            {
+                RbmBattlePerformanceDebugBehavior.RecordApplicationFrame(dt);
+            }
+
             CustomBattlePatches.TickInput();
             if (Mission.Current == null)
             {
@@ -194,6 +199,11 @@ namespace RBM
 
         public override void OnMissionBehaviorInitialize(Mission mission)
         {
+            if (mission.GetMissionBehavior<RbmBattlePerformanceDebugBehavior>() == null)
+            {
+                mission.AddMissionBehavior(new RbmBattlePerformanceDebugBehavior());
+            }
+
             if (mission.GetMissionBehavior<UnitStatusMissionView>() == null)
             {
                 mission.AddMissionBehavior(new UnitStatusMissionView());
@@ -206,7 +216,10 @@ namespace RBM
                 }
             }
             Game.Current.GameTextManager.LoadGameTexts();
-            RBMConfig.SelectiveDebug.Log("MISSION", "Developer logging is " + (RBMConfig.RBMConfig.developerMode ? "enabled" : "disabled") + ".");
+            RBMConfig.SelectiveDebug.Log("MISSION", "Debug file: general=" + (RBMConfig.RBMConfig.developerMode ? "on" : "off") +
+                ", melee=" + (RBMConfig.RBMConfig.developerMeleeDebug ? "on" : "off") +
+                ", ranged=" + (RBMConfig.RBMConfig.developerRangedDebug ? "on" : "off") +
+                ", battlePerf=" + (RBMConfig.RBMConfig.battlePerfDebugEnabled ? "on" : "off") + ".");
             if (RBMConfig.RBMConfig.rbmCombatEnabled)
             {
                 if (RBMConfig.RBMConfig.armorStatusUIEnabled && mission.GetMissionBehavior<PlayerArmorStatus>() == null)

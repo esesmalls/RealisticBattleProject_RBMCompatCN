@@ -15,6 +15,17 @@ thrust/missile values. Check the log:
 Each run lists whether each ammo id was patched and the thrust/missile/weight
 values written.
 
+## User ammo stats config (single file)
+
+Runtime stats (weight, thrust, missile speed, etc.) are loaded from:
+
+`Documents\Mount and Blade II Bannerlord\RBMFireArchersCompatCN\RbmFireArchers_ammo_config.xml`
+
+On first launch, if that file is missing, it is copied from the module’s
+`ModuleData\RbmFireArchers_ammo_config.xml` (or a minimal embedded default).
+Edit the **Documents** copy to tune values without touching the mod install;
+each `<Ammo>` row supports optional `name`, `troopsNote`, and `minMagnitude`.
+
 ## Source Files
 
 - FireArchers ammo source:

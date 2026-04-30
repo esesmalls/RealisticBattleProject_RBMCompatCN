@@ -280,6 +280,7 @@
     <Compile Include="AgentStatusBar\UnitStatusVM.cs" />
     <Compile Include="AgentStatusBar\UnitStausMissionView.cs" />
     <Compile Include="SubModule.cs" />
+    <Compile Include="RbmBattlePerformanceDebugBehavior.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="CustomBattleHintVM.cs" />
     <Compile Include="CustomBattlePatches.cs" />

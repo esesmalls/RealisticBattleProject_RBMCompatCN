@@ -33,6 +33,8 @@
       <Private>False</Private>
     </Reference>
     <Reference Include="System" />
+    <Reference Include="System.Xml" />
+    <Reference Include="System.Xml.Linq" />
     <Reference Include="TaleWorlds.CampaignSystem">
       <HintPath>..\..\..\bin\Win64_Shipping_Client\TaleWorlds.CampaignSystem.dll</HintPath>
       <Private>False</Private>
@@ -55,10 +57,12 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="RbmFireArchersAmmoConfig.cs" />
     <Compile Include="SubModule.cs" />
     <None Include="SubModule.xml" />
     <None Include="ModuleData\RBMFireArchersCompat_items.xml" />
-    <None Include="ModuleData\RBMFireArchersCompat_troops.xml" />
+    <None Include="ModuleData\RbmFireArchersCompat_troops.xml" />
+    <None Include="ModuleData\RbmFireArchers_ammo_config.xml" />
     <None Include="README_RBM_AMMO_MAPPING.md" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
@@ -67,6 +71,7 @@
     <Copy SourceFiles="SubModule.xml" DestinationFolder="$(ModuleOutputRoot)" />
     <Copy SourceFiles="ModuleData\RBMFireArchersCompat_items.xml" DestinationFolder="$(ModuleOutputRoot)ModuleData" />
     <Copy SourceFiles="ModuleData\RBMFireArchersCompat_troops.xml" DestinationFolder="$(ModuleOutputRoot)ModuleData" />
+    <Copy SourceFiles="ModuleData\RbmFireArchers_ammo_config.xml" DestinationFolder="$(ModuleOutputRoot)ModuleData" />
     <Copy SourceFiles="README_RBM_AMMO_MAPPING.md" DestinationFolder="$(ModuleOutputRoot)" />
   </Target>
 </Project>

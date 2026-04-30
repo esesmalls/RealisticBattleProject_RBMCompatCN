@@ -86,7 +86,7 @@ namespace RBMAI
                 agentDrivenProperties.ThrustOrRangedReadySpeedMultiplier = stat2.ResultNumber;
                 agentDrivenProperties.ReloadSpeed = stat3.ResultNumber;
 
-                if (RBMConfig.RBMConfig.developerMode && agent != null && agent.IsMainAgent)
+                if (RBMConfig.RBMConfig.developerMeleeDebug && agent != null && agent.IsMainAgent)
                 {
                     int currentSecond = Mission.Current != null ? (int)Mission.Current.CurrentTime : -1;
                     if (currentSecond != _lastMainAgentSpeedLogSecond)

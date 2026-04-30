@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RbmFireArchersAmmoConfig version="1">
+  <!--
+    运行时改动的副本路径（优先编辑该文件，无需改 mod 安装目录）：
+    文档\Mount and Blade II Bannerlord\RBMFireArchersCompatCN\RbmFireArchers_ammo_config.xml
+    若该文件不存在，首次进游戏时将从本模组的 ModuleData 下模板复制到上述位置。
+
+    数值含义与 RBM 弹药物品一致：weight(kg), thrustDamage, thrustDamageType(Cut|Pierce|Blunt),
+    missileSpeed, weaponLength；minMagnitude 可选，用于 RBM 导弹冲量下限补丁（不填则箭默认 8、弩箭默认 12）。
+
+    name / troopsNote 仅作说明，可随意填写（所属兵种、原版 FireArchers / 本包 troops 等）。
+  -->
+  <Ammo id="fire_arrows_t"
+        name="Fire Arrows (FireArchers legacy id)"
+        troopsNote="FireArchers 模组原始火箭（若存在）"
+        weight="0.10" thrustDamage="135" thrustDamageType="Cut" missileSpeed="100" weaponLength="97" />
+  <Ammo id="rbm_fire_arrows_80g"
+        name="RBM 80g fire arrow"
+        troopsNote="Aserai Master Fire Archer, Sturgian Veteran Fire Bowman (compat)"
+        weight="0.08" thrustDamage="135" thrustDamageType="Cut" missileSpeed="80" weaponLength="97" />
+  <Ammo id="rbm_fire_arrows_100g"
+        name="RBM 100g fire arrow"
+        troopsNote="Khuzait Fire Archer (compat)"
+        weight="0.10" thrustDamage="135" thrustDamageType="Cut" missileSpeed="100" weaponLength="97" />
+  <Ammo id="rbm_fire_arrows_125g"
+        name="RBM 125g fire arrow"
+        troopsNote="Battanian Trained Fire Archer (compat)"
+        weight="0.125" thrustDamage="135" thrustDamageType="Cut" missileSpeed="125" weaponLength="97" />
+  <Ammo id="fire_bolt_t"
+        name="Fire Bolts (FireArchers legacy id)"
+        troopsNote="FireArchers 模组原始火弩箭（若存在）"
+        weight="0.15" thrustDamage="135" thrustDamageType="Cut" missileSpeed="95" weaponLength="47" />
+  <Ammo id="rbm_fire_bolt_150g"
+        name="RBM 150g fire bolt"
+        troopsNote="Imperial Fire Crossbowman, Vlandian Fire Sharpshooter (compat)"
+        weight="0.15" thrustDamage="135" thrustDamageType="Cut" missileSpeed="95" weaponLength="47" />
+  <Ammo id="fire_signal_arrows_ahmettan"
+        name="Fire signal arrow"
+        troopsNote="STP 等；按模组装备"
+        weight="0.08" thrustDamage="135" thrustDamageType="Cut" missileSpeed="80" weaponLength="97" />
+  <Ammo id="whistling_signal_arrows_ahmettan"
+        name="Whistling signal arrow"
+        troopsNote="STP 等；按模组装备"
+        weight="0.08" thrustDamage="135" thrustDamageType="Cut" missileSpeed="80" weaponLength="97" />
+  <Ammo id="smoke_bolt_t"
+        name="Smoke Bolts (legacy id)"
+        troopsNote="SpecialTroopsPlus 等；若存在"
+        weight="0.15" thrustDamage="135" thrustDamageType="Cut" missileSpeed="95" weaponLength="47" />
+  <Ammo id="rbm_smoke_bolt_150g"
+        name="RBM 150g smoke bolt"
+        troopsNote="Vlandian Smoke Sharpshooter (compat)"
+        weight="0.15" thrustDamage="135" thrustDamageType="Cut" missileSpeed="95" weaponLength="47" />
+</RbmFireArchersAmmoConfig>

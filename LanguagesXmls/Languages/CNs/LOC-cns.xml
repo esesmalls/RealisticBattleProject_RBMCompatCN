@@ -101,6 +101,12 @@
 	<string id="RBM_CON_033" text="调试日志" />
 	<string id="RBM_CON_034" text="RBM 近战技能挥速" />
 	<string id="RBM_CON_035" text="以 RBM 曲线替代原版近战武器技能对挥击/刺击准备速度的影响。不会启用 RBM 编队与战场战术 AI。" />
+	<string id="RBM_CON_036" text="AI 弓弩瞄准补偿" />
+	<string id="RBM_CON_037" text="AI 投掷瞄准补偿" />
+	<string id="RBM_CON_038" text="通用调试日志" />
+	<string id="RBM_CON_039" text="近战战斗调试日志" />
+	<string id="RBM_CON_040" text="远程战斗调试日志" />
+	<string id="RBM_CON_041" text="战斗性能检测日志" />
 	<!-- Tournament Module Strings -->
 	<string id="RBM_TOU_001" text="竞技大赛" />
 	<string id="RBM_TOU_002" text="次级竞技赛: 段位 {TIER}" />

@@ -555,7 +555,7 @@ namespace RBMCombat
                 int absoluteDamage = MBMath.ClampInt(MathF.Floor(Utilities.RBMComputeDamage(weaponType, damageType, magnitude, 0f, victimAgentAbsorbedDamageRatio, out _, out _, weaponDamageFactor) * dmgMultiplier), 0, 2000);
                 absorbedByArmor = absoluteDamage - inflictedDamage;
 
-                if (RBMConfig.RBMConfig.developerMode && (attackInformation.IsAttackerPlayer || attackInformation.IsVictimPlayer))
+                if (RBMConfig.RBMConfig.developerMeleeDebug && (attackInformation.IsAttackerPlayer || attackInformation.IsVictimPlayer))
                 {
                     int currentSecond = Mission.Current != null ? (int)Mission.Current.CurrentTime : -1;
                     if (currentSecond != _lastMainAgentDamageLogSecond)

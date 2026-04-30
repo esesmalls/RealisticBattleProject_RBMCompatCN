@@ -18,6 +18,268 @@ namespace RBMCombat
 {
     public class RangedRework
     {
+        private static readonly object RangedShootLogLock = new object();
+        private static readonly Dictionary<int, float> AiRangedShootLastLogAt = new Dictionary<int, float>(256);
+        private const float AiRangedShootLogMinIntervalSeconds = 2f;
+
+        internal static void ClearRangedShootDebugThrottle()
+        {
+            lock (RangedShootLogLock)
+            {
+                AiRangedShootLastLogAt.Clear();
+                RangedPendingByShooter.Clear();
+            }
+        }
+
+        private static bool ShouldLogRangedShot(Agent shooter)
+        {
+            if (!RBMConfig.RBMConfig.developerRangedDebug || shooter == null || Mission.Current == null)
+            {
+                return false;
+            }
+
+            if (shooter.IsMainAgent)
+            {
+                return true;
+            }
+
+            if (!shooter.IsAIControlled)
+            {
+                return false;
+            }
+
+            float now = Mission.Current.CurrentTime;
+            lock (RangedShootLogLock)
+            {
+                if (AiRangedShootLastLogAt.TryGetValue(shooter.Index, out float last) && (now - last) < AiRangedShootLogMinIntervalSeconds)
+                {
+                    return false;
+                }
+
+                AiRangedShootLastLogAt[shooter.Index] = now;
+            }
+
+            return true;
+        }
+
+        private static float ElevationDegFromVelocity(Vec3 vel)
+        {
+            float len = vel.Length;
+            if (len < 0.0001f)
+            {
+                return 0f;
+            }
+
+            float n = MBMath.ClampFloat(vel.z / len, -1f, 1f);
+            return MathF.Asin(n) * (180f / MathF.PI);
+        }
+
+        /// <summary>
+        /// FIFO per shooter: paired with the next missile hit from that agent (expected projectile class must match).
+        /// </summary>
+        private struct RangedPendingAimDebug
+        {
+            public float MissionTime;
+            public WeaponClass ShooterWeaponClass;
+            public WeaponClass ExpectedProjectileClass;
+            public Vec3 PlannedTorsoApprox;
+            public Vec3 PlannedOnLaunchRayTowardTargetXY;
+        }
+
+        private static readonly Dictionary<int, List<RangedPendingAimDebug>> RangedPendingByShooter = new Dictionary<int, List<RangedPendingAimDebug>>(128);
+        private const int RangedPendingMaxPerShooter = 32;
+        private const float RangedPendingStaleSeconds = 15f;
+
+        private static string FormatVec3(Vec3 p)
+        {
+            return "(" + p.x.ToString("F1") + "," + p.y.ToString("F1") + "," + p.z.ToString("F1") + ")";
+        }
+
+        /// <summary>
+        /// Point on the launch ray (final velocity) at the distance where XY is closest to reference (e.g. target torso).
+        /// Not the engine's internal ballistic aim point (not exposed); use with plannedTorso for diagnosis.
+        /// </summary>
+        private static Vec3 ComputePointOnLaunchRayTowardReferenceXY(Vec3 muzzle, Vec3 velocityFinal, Vec3 referenceWorldPoint)
+        {
+            Vec3 d = velocityFinal;
+            float vlen = d.Length;
+            if (vlen < 1e-4f)
+            {
+                return referenceWorldPoint;
+            }
+
+            d *= 1f / vlen;
+            Vec2 oxy = muzzle.AsVec2;
+            Vec2 dxy = d.AsVec2;
+            Vec2 txy = referenceWorldPoint.AsVec2;
+            float denom = Vec2.DotProduct(dxy, dxy);
+            if (denom < 1e-8f)
+            {
+                float sVert = MBMath.ClampFloat(Vec3.DotProduct(referenceWorldPoint - muzzle, d), 0.05f, 200f);
+                return muzzle + d * sVert;
+            }
+
+            float s = Vec2.DotProduct(txy - oxy, dxy) / denom;
+            s = MBMath.ClampFloat(s, 0.05f, 300f);
+            return muzzle + d * s;
+        }
+
+        private static WeaponClass ResolveExpectedProjectileClass(in MissionWeapon mw, WeaponClass shooterWeaponClass)
+        {
+            if (shooterWeaponClass == WeaponClass.Bow || shooterWeaponClass == WeaponClass.Crossbow || shooterWeaponClass == WeaponClass.Sling)
+            {
+                if (mw.AmmoWeapon.Item != null && !mw.AmmoWeapon.IsEmpty && mw.AmmoWeapon.CurrentUsageItem != null)
+                {
+                    return mw.AmmoWeapon.CurrentUsageItem.WeaponClass;
+                }
+            }
+
+            return shooterWeaponClass;
+        }
+
+        private static void EnqueueRangedPendingAimDebug(Agent shooter, in MissionWeapon mw, Vec3 muzzlePosition, Vec3 finalLaunchVelocity, WeaponClass shooterWeaponClass)
+        {
+            if (shooter == null || Mission.Current == null || !RBMConfig.RBMConfig.developerRangedDebug)
+            {
+                return;
+            }
+
+            float t = Mission.Current.CurrentTime;
+            WeaponClass expectedProj = ResolveExpectedProjectileClass(in mw, shooterWeaponClass);
+            Vec3 torsoApprox;
+            Vec3 onRay;
+            Agent tgt = shooter.GetTargetAgent();
+            if (tgt != null && tgt.IsActive())
+            {
+                torsoApprox = tgt.Position;
+                torsoApprox.z += 1.0f;
+                onRay = ComputePointOnLaunchRayTowardReferenceXY(muzzlePosition, finalLaunchVelocity, torsoApprox);
+            }
+            else
+            {
+                Vec3 dir = finalLaunchVelocity;
+                if (dir.LengthSquared < 1e-6f)
+                {
+                    torsoApprox = muzzlePosition;
+                    onRay = muzzlePosition;
+                }
+                else
+                {
+                    dir.Normalize();
+                    torsoApprox = muzzlePosition + dir * 80f;
+                    onRay = torsoApprox;
+                }
+            }
+
+            lock (RangedShootLogLock)
+            {
+                if (!RangedPendingByShooter.TryGetValue(shooter.Index, out List<RangedPendingAimDebug> q))
+                {
+                    q = new List<RangedPendingAimDebug>(8);
+                    RangedPendingByShooter[shooter.Index] = q;
+                }
+
+                while (q.Count >= RangedPendingMaxPerShooter)
+                {
+                    q.RemoveAt(0);
+                }
+
+                q.Add(new RangedPendingAimDebug
+                {
+                    MissionTime = t,
+                    ShooterWeaponClass = shooterWeaponClass,
+                    ExpectedProjectileClass = expectedProj,
+                    PlannedTorsoApprox = torsoApprox,
+                    PlannedOnLaunchRayTowardTargetXY = onRay
+                });
+            }
+        }
+
+        private static bool IsTrackedRangedHitProjectile(WeaponClass projClass)
+        {
+            return projClass == WeaponClass.Arrow || projClass == WeaponClass.Bolt || projClass == WeaponClass.SlingStone ||
+                   projClass == WeaponClass.Javelin || projClass == WeaponClass.ThrowingAxe || projClass == WeaponClass.ThrowingKnife ||
+                   projClass == WeaponClass.Stone;
+        }
+
+        private static void TryLogRangedPlannedVsActualHit(Mission mission, Dictionary<int, Missile> missilesDict, AttackCollisionData collisionData, Agent attacker, Agent victim)
+        {
+            if (!RBMConfig.RBMConfig.developerRangedDebug || mission == null || attacker == null || !collisionData.IsMissile)
+            {
+                return;
+            }
+
+            if (!missilesDict.TryGetValue(collisionData.AffectorWeaponSlotOrMissileIndex, out Missile missile))
+            {
+                return;
+            }
+
+            if (missile.Weapon.IsEmpty || missile.Weapon.CurrentUsageItem == null)
+            {
+                return;
+            }
+
+            WeaponClass projClass = missile.Weapon.CurrentUsageItem.WeaponClass;
+            if (!IsTrackedRangedHitProjectile(projClass))
+            {
+                return;
+            }
+
+            RangedPendingAimDebug pending = default(RangedPendingAimDebug);
+            bool got = false;
+            lock (RangedShootLogLock)
+            {
+                if (!RangedPendingByShooter.TryGetValue(attacker.Index, out List<RangedPendingAimDebug> q) || q.Count == 0)
+                {
+                    return;
+                }
+
+                while (q.Count > 0)
+                {
+                    RangedPendingAimDebug peek = q[0];
+                    if (mission.CurrentTime - peek.MissionTime > RangedPendingStaleSeconds)
+                    {
+                        q.RemoveAt(0);
+                        continue;
+                    }
+
+                    if (peek.ExpectedProjectileClass != projClass)
+                    {
+                        q.RemoveAt(0);
+                        continue;
+                    }
+
+                    pending = q[0];
+                    q.RemoveAt(0);
+                    got = true;
+                    break;
+                }
+            }
+
+            if (!got)
+            {
+                return;
+            }
+
+            Vec3 actual = collisionData.CollisionGlobalPosition;
+            float distTorso = (actual - pending.PlannedTorsoApprox).Length;
+            float distRay = (actual - pending.PlannedOnLaunchRayTowardTargetXY).Length;
+            string victimStr = victim != null ? victim.Index.ToString() : "-";
+            RBMConfig.SelectiveDebug.Log(
+                "COMBAT_RANGED_HIT",
+                "远程落点对比(近似): shooter=" + attacker.Index +
+                ", shooterWc=" + pending.ShooterWeaponClass +
+                ", projWc=" + projClass +
+                ", plannedTorsoApprox=" + FormatVec3(pending.PlannedTorsoApprox) +
+                ", plannedOnLaunchRayXY=" + FormatVec3(pending.PlannedOnLaunchRayTowardTargetXY) +
+                ", actualHit=" + FormatVec3(actual) +
+                ", distPlannedTorso=" + distTorso.ToString("F2") +
+                ", distPlannedRayXY=" + distRay.ToString("F2") +
+                ", victimIdx=" + victimStr +
+                ", expectedProj=" + pending.ExpectedProjectileClass +
+                ", note=引擎真实瞄准落点未暴露;torso为敌位置+z1m;rayXY为出膛方向在水平面接近目标XY的射线点");
+        }
+
         public static Dictionary<TextObject, int> originalItemSwingSpeed = new Dictionary<TextObject, int> { };
         public static Dictionary<TextObject, int> originalItemThrustSpeed = new Dictionary<TextObject, int> { };
         public static Dictionary<TextObject, int> originalItemHandling = new Dictionary<TextObject, int> { };
@@ -36,6 +298,71 @@ namespace RBMCombat
         private static bool IsBowOrCrossbow(WeaponClass weaponClass)
         {
             return weaponClass == WeaponClass.Bow || weaponClass == WeaponClass.Crossbow;
+        }
+
+        /// <summary>
+        /// Re-solves vertical launch angle for the current speed so AI shots match RBM missile speed + air friction (engine aim used vanilla speed).
+        /// Preserves speed and horizontal aim toward target XY; returns false if unchanged.
+        /// </summary>
+        private static bool TryRecomputePitchTowardTarget(Agent shooter, MissionWeapon mw, Vec3 muzzle, ref Vec3 velocity, WeaponClass shooterClass)
+        {
+            _ = shooterClass;
+            Agent tgt = shooter.GetTargetAgent();
+            if (tgt == null || !tgt.IsActive())
+            {
+                return false;
+            }
+
+            Vec3 targetPoint = tgt.Position;
+            targetPoint.z += 1.0f;
+            Vec3 targetVec = targetPoint - muzzle;
+
+            float speed = velocity.Length;
+            if (speed < 1e-3f)
+            {
+                return false;
+            }
+
+            WeaponStatsData aimStats = mw.GetWeaponStatsDataForUsage(0);
+
+            WeaponClass projectileClass;
+            WeaponFlags projFlags;
+            if (mw.AmmoWeapon.Item != null && !mw.AmmoWeapon.IsEmpty && mw.AmmoWeapon.CurrentUsageItem != null)
+            {
+                projectileClass = mw.AmmoWeapon.CurrentUsageItem.WeaponClass;
+                projFlags = mw.AmmoWeapon.CurrentUsageItem.WeaponFlags;
+            }
+            else if (mw.CurrentUsageItem != null)
+            {
+                projectileClass = (WeaponClass)aimStats.WeaponClass;
+                projFlags = mw.CurrentUsageItem.WeaponFlags;
+            }
+            else
+            {
+                return false;
+            }
+
+            float airFriction = GetAirFrictionConstant(projectileClass, projFlags);
+            float launchPitch = GetMissileVerticalAimCorrection(targetVec, speed, ref aimStats, airFriction);
+
+            if (float.IsNaN(launchPitch) || float.IsInfinity(launchPitch))
+            {
+                return false;
+            }
+
+            const float pitchLimit = (float)(Math.PI / 3.0);
+            launchPitch = MBMath.ClampFloat(launchPitch, -pitchLimit, pitchLimit);
+
+            Vec3 horizDir = new Vec3(targetVec.x, targetVec.y, 0f);
+            if (horizDir.LengthSquared < 1e-6f)
+            {
+                return false;
+            }
+
+            horizDir.Normalize();
+            Vec3 newDir = horizDir * MathF.Cos(launchPitch) + Vec3.Up * MathF.Sin(launchPitch);
+            velocity = newDir * speed;
+            return true;
         }
 
         [HarmonyPatch(typeof(MissionState))]
@@ -277,53 +604,95 @@ namespace RBMCombat
                 MissionWeapon missionWeapon = shooterAgent.Equipment[weaponIndex];
                 WeaponStatsData[] wsd = missionWeapon.GetWeaponStatsData();
 
-                if (Mission.Current.MissionTeamAIType == Mission.MissionTeamAITypeEnum.FieldBattle && !shooterAgent.IsMainAgent && (wsd[0].WeaponClass == (int)WeaponClass.Javelin || wsd[0].WeaponClass == (int)WeaponClass.ThrowingAxe))
+                if (Mission.Current.MissionTeamAIType == Mission.MissionTeamAITypeEnum.FieldBattle && !shooterAgent.IsMainAgent &&
+                    (wsd[0].WeaponClass == (int)WeaponClass.Javelin || wsd[0].WeaponClass == (int)WeaponClass.ThrowingAxe || wsd[0].WeaponClass == (int)WeaponClass.ThrowingKnife))
                 {
-                    Agent targetAgent = shooterAgent.GetTargetAgent();
-                    if (targetAgent != null)
+                    if (RBMConfig.RBMConfig.rbmAiAimCompensateThrowing && shooterAgent.IsAIControlled)
                     {
-                        if (wsd[0].WeaponClass == (int)WeaponClass.Javelin)
+                        float pitchPreThrow = ElevationDegFromVelocity(velocity);
+                        bool throwAimApplied = TryRecomputePitchTowardTarget(shooterAgent, missionWeapon, position, ref velocity, (WeaponClass)wsd[0].WeaponClass);
+                        float pitchPostThrow = ElevationDegFromVelocity(velocity);
+                        Agent tgtThrow = shooterAgent.GetTargetAgent();
+                        Vec3 torsoThrow = Vec3.Zero;
+                        if (tgtThrow != null && tgtThrow.IsActive())
                         {
-                            float relativeModifier = Vec3.DotProduct(shooterAgent.Velocity.NormalizedCopy(), targetAgent.Velocity.NormalizedCopy());
-                            float shooterSpeed = shooterAgent.Velocity.Length;
-                            if (shooterSpeed > 0)
-                            {
-                                float shooterRelativeSpeed = shooterSpeed * relativeModifier;
-                                if (shooterRelativeSpeed <= 0)
-                                {
-                                    double rotRad = (0.0174533 * shooterRelativeSpeed) / 1.1f;
-                                    float vecLength = velocity.Length;
-                                    double currentRad = (double)Math.Acos(velocity.z / vecLength);
-                                    float newZ = velocity.Length * ((float)Math.Cos(currentRad - rotRad));
-                                    velocity.z = newZ;
-                                }
-                            }
+                            torsoThrow = tgtThrow.Position;
+                            torsoThrow.z += 1.0f;
                         }
-                        if (wsd[0].WeaponClass == (int)WeaponClass.ThrowingAxe)
+
+                        if (ShouldLogRangedShot(shooterAgent))
                         {
-                            double rotRad;
-                            rotRad = 0.0174533 * -5f;
-                            float vecLength = velocity.Length;
-                            double currentRad = (double)Math.Acos(velocity.z / vecLength);
-                            float newZ = velocity.Length * ((float)Math.Cos(currentRad - rotRad));
-                            velocity.z = newZ;
+                            string torsoStr = (tgtThrow != null && tgtThrow.IsActive()) ? FormatVec3(torsoThrow) : "-";
+                            RBMConfig.SelectiveDebug.Log(
+                                "COMBAT_RANGED",
+                                "远程投掷 OnAgentShootMissile: scene=" + (Mission.Current.SceneName ?? "?") +
+                                ", teamAI=" + Mission.Current.MissionTeamAIType +
+                                ", shooterIdx=" + shooterAgent.Index +
+                                ", weaponClass=" + (WeaponClass)wsd[0].WeaponClass +
+                                ", aimCompApplied=" + throwAimApplied +
+                                ", pitchPreCompDeg=" + pitchPreThrow.ToString("F2") +
+                                ", pitchPostCompDeg=" + pitchPostThrow.ToString("F2") +
+                                ", targetTorso=" + torsoStr);
                         }
                     }
-                    else
+                    else if (wsd[0].WeaponClass == (int)WeaponClass.Javelin || wsd[0].WeaponClass == (int)WeaponClass.ThrowingAxe)
                     {
-                        if (!shooterAgent.HasMount)
+                        Agent targetAgent = shooterAgent.GetTargetAgent();
+                        if (targetAgent != null)
                         {
-                            velocity.z = velocity.z - 1.4f;
+                            if (wsd[0].WeaponClass == (int)WeaponClass.Javelin)
+                            {
+                                float relativeModifier = Vec3.DotProduct(shooterAgent.Velocity.NormalizedCopy(), targetAgent.Velocity.NormalizedCopy());
+                                float shooterSpeed = shooterAgent.Velocity.Length;
+                                if (shooterSpeed > 0)
+                                {
+                                    float shooterRelativeSpeed = shooterSpeed * relativeModifier;
+                                    if (shooterRelativeSpeed <= 0)
+                                    {
+                                        double rotRad = (0.0174533 * shooterRelativeSpeed) / 1.1f;
+                                        float vecLength = velocity.Length;
+                                        double currentRad = (double)Math.Acos(velocity.z / vecLength);
+                                        float newZ = velocity.Length * ((float)Math.Cos(currentRad - rotRad));
+                                        velocity.z = newZ;
+                                    }
+                                }
+                            }
+                            if (wsd[0].WeaponClass == (int)WeaponClass.ThrowingAxe)
+                            {
+                                double rotRad;
+                                rotRad = 0.0174533 * -5f;
+                                float vecLength = velocity.Length;
+                                double currentRad = (double)Math.Acos(velocity.z / vecLength);
+                                float newZ = velocity.Length * ((float)Math.Cos(currentRad - rotRad));
+                                velocity.z = newZ;
+                            }
                         }
                         else
                         {
-                            velocity.z = velocity.z - 2f;
+                            if (!shooterAgent.HasMount)
+                            {
+                                velocity.z = velocity.z - 1.4f;
+                            }
+                            else
+                            {
+                                velocity.z = velocity.z - 2f;
+                            }
                         }
                     }
                 }
 
+                if (RBMConfig.RBMConfig.developerRangedDebug &&
+                    Mission.Current != null &&
+                    (wsd[0].WeaponClass == (int)WeaponClass.Javelin || wsd[0].WeaponClass == (int)WeaponClass.ThrowingAxe || wsd[0].WeaponClass == (int)WeaponClass.ThrowingKnife))
+                {
+                    EnqueueRangedPendingAimDebug(shooterAgent, missionWeapon, position, velocity, (WeaponClass)wsd[0].WeaponClass);
+                }
+
                 if ((wsd[0].WeaponClass == (int)WeaponClass.Bow) || (wsd[0].WeaponClass == (int)WeaponClass.Crossbow) || (wsd[0].WeaponClass == (int)WeaponClass.Sling))
                 {
+                    Vec3 velFromEngine = velocity;
+                    float velFromEngineMag = velFromEngine.Length;
+
                     float ammoWeight;
                     if (missionWeapon.AmmoWeapon.Item != null && missionWeapon.Item != null && !missionWeapon.AmmoWeapon.IsEmpty && missionWeapon.AmmoWeapon.Amount > 0)
                     {
@@ -391,17 +760,88 @@ namespace RBMCombat
                     velocity.z = myVelocity.z * (calculatedMissileSpeed + shooterAgentSpeed);
 
                     MissileSpeedProperty.SetValue(shooterAgent.Equipment[weaponIndex].CurrentUsageItem, calculatedMissileSpeed, BindingFlags.NonPublic | BindingFlags.SetProperty, null, null, null);
-                }
 
-                //if (shooterAgent != null && !shooterAgent.IsAIControlled && !BannerlordConfig.DisplayTargetingReticule && (wsd[0].WeaponClass == (int)WeaponClass.Bow || wsd[0].WeaponClass == (int)WeaponClass.Crossbow))
-                if (shooterAgent != null && !shooterAgent.IsAIControlled && RBMConfig.RBMConfig.rbmCombatEnabled && RBMConfig.RBMConfig.realisticArrowArc && (wsd[0].WeaponClass == (int)WeaponClass.Bow || wsd[0].WeaponClass == (int)WeaponClass.Crossbow))
-                {
+                    Vec3 velAfterRbmSpeed = velocity;
+                    float velAfterRbmSpeedMag = velAfterRbmSpeed.Length;
+                    float shooterAlongShot = Vec3.DotProduct(new Vec3(shooterAgent.Velocity, -1), velAfterRbmSpeed.NormalizedCopy());
 
-                    double rotRad = 0.083141f;
-                    float vecLength = velocity.Length;
-                    double currentRad = (double)Math.Acos(velocity.z / vecLength);
-                    float newZ = velocity.Length * ((float)Math.Cos(currentRad - rotRad));
-                    velocity.z = newZ;
+                    float pitchPreCompDeg = ElevationDegFromVelocity(velocity);
+                    bool aimCompApplied = false;
+                    Vec3 targetTorsoLog = Vec3.Zero;
+                    Agent aimLogTgt = shooterAgent.GetTargetAgent();
+                    if (aimLogTgt != null && aimLogTgt.IsActive())
+                    {
+                        targetTorsoLog = aimLogTgt.Position;
+                        targetTorsoLog.z += 1.0f;
+                    }
+
+                    if (RBMConfig.RBMConfig.rbmAiAimCompensateBowCrossbow && shooterAgent != null && shooterAgent.IsAIControlled &&
+                        (wsd[0].WeaponClass == (int)WeaponClass.Bow || wsd[0].WeaponClass == (int)WeaponClass.Crossbow))
+                    {
+                        aimCompApplied = TryRecomputePitchTowardTarget(shooterAgent, missionWeapon, position, ref velocity, (WeaponClass)wsd[0].WeaponClass) || aimCompApplied;
+                    }
+
+                    //if (shooterAgent != null && !shooterAgent.IsAIControlled && !BannerlordConfig.DisplayTargetingReticule && (wsd[0].WeaponClass == (int)WeaponClass.Bow || wsd[0].WeaponClass == (int)WeaponClass.Crossbow))
+                    bool realisticArcWillApply = shooterAgent != null && !shooterAgent.IsAIControlled && RBMConfig.RBMConfig.rbmCombatEnabled && RBMConfig.RBMConfig.realisticArrowArc && (wsd[0].WeaponClass == (int)WeaponClass.Bow || wsd[0].WeaponClass == (int)WeaponClass.Crossbow);
+                    if (realisticArcWillApply)
+                    {
+
+                        double rotRad = 0.083141f;
+                        float vecLength = velocity.Length;
+                        double currentRad = (double)Math.Acos(velocity.z / vecLength);
+                        float newZ = velocity.Length * ((float)Math.Cos(currentRad - rotRad));
+                        velocity.z = newZ;
+                    }
+
+                    if (RBMConfig.RBMConfig.rbmAiAimCompensateThrowing && shooterAgent != null && shooterAgent.IsAIControlled &&
+                        wsd[0].WeaponClass == (int)WeaponClass.Sling &&
+                        missionWeapon.AmmoWeapon.Item != null && !missionWeapon.AmmoWeapon.IsEmpty &&
+                        missionWeapon.AmmoWeapon.CurrentUsageItem != null &&
+                        missionWeapon.AmmoWeapon.CurrentUsageItem.WeaponClass == WeaponClass.SlingStone)
+                    {
+                        aimCompApplied = TryRecomputePitchTowardTarget(shooterAgent, missionWeapon, position, ref velocity, WeaponClass.Sling) || aimCompApplied;
+                    }
+
+                    float pitchPostCompDeg = ElevationDegFromVelocity(velocity);
+                    string targetTorsoStr = (aimLogTgt != null && aimLogTgt.IsActive()) ? FormatVec3(targetTorsoLog) : "-";
+
+                    EnqueueRangedPendingAimDebug(shooterAgent, missionWeapon, position, velocity, (WeaponClass)wsd[0].WeaponClass);
+                    if (ShouldLogRangedShot(shooterAgent))
+                    {
+                        int drawW = rangedWeaponStats[min].getDrawWeight();
+                        string weaponId = missionWeapon.Item?.StringId ?? "?";
+                        string ammoId = missionWeapon.AmmoWeapon.Item?.StringId ?? "?";
+                        Agent tgt = shooterAgent.GetTargetAgent();
+                        string tgtId = tgt == null ? "-" : ("#" + tgt.Index);
+                        string teamAi = Mission.Current.MissionTeamAIType.ToString();
+                        RBMConfig.SelectiveDebug.Log(
+                            "COMBAT_RANGED",
+                            "远程射击 OnAgentShootMissile: scene=" + (Mission.Current.SceneName ?? "?") +
+                            ", teamAI=" + teamAi +
+                            ", shooterIdx=" + shooterAgent.Index +
+                            ", mainAgent=" + shooterAgent.IsMainAgent +
+                            ", aiCtrl=" + shooterAgent.IsAIControlled +
+                            ", rbmCombat=" + RBMConfig.RBMConfig.rbmCombatEnabled +
+                            ", weaponClass=" + (WeaponClass)wsd[0].WeaponClass +
+                            ", weaponId=" + weaponId +
+                            ", ammoId=" + ammoId +
+                            ", ammoWt=" + ammoWeight.ToString("F4") +
+                            ", drawWt=" + drawW +
+                            ", calcMissileSpd=" + calculatedMissileSpeed +
+                            ", velEngMag=" + velFromEngineMag.ToString("F2") +
+                            ", elevEngDeg=" + ElevationDegFromVelocity(velFromEngine).ToString("F2") +
+                            ", velRbmMag=" + velAfterRbmSpeedMag.ToString("F2") +
+                            ", elevRbmDeg=" + ElevationDegFromVelocity(velAfterRbmSpeed).ToString("F2") +
+                            ", shooterAlongShot=" + shooterAlongShot.ToString("F2") +
+                            ", realisticArc=" + realisticArcWillApply +
+                            ", velFinalMag=" + velocity.Length.ToString("F2") +
+                            ", elevFinalDeg=" + ElevationDegFromVelocity(velocity).ToString("F2") +
+                            ", target=" + tgtId +
+                            ", aimCompApplied=" + aimCompApplied +
+                            ", pitchPreCompDeg=" + pitchPreCompDeg.ToString("F2") +
+                            ", pitchPostCompDeg=" + pitchPostCompDeg.ToString("F2") +
+                            ", targetTorso=" + targetTorsoStr);
+                    }
                 }
 
                 return true;
@@ -438,6 +878,7 @@ namespace RBMCombat
             [HarmonyPatch("EndMission")]
             private static bool PrefixOnEndMissionResult(ref Mission __instance)
             {
+                ClearRangedShootDebugThrottle();
                 foreach (KeyValuePair<string, MissionWeapon> mw in rangedWeaponMW)
                 {
                     WeaponStatsData[] wsd = mw.Value.GetWeaponStatsData();
@@ -769,6 +1210,7 @@ namespace RBMCombat
             [HarmonyPatch("MissileHitCallback")]
             private static void Postfix(ref Mission __instance, ref Dictionary<int, Missile> ____missilesDictionary, ref AttackCollisionData collisionData, Vec3 missileStartingPosition, Vec3 missilePosition, Vec3 missileAngularVelocity, Vec3 movementVelocity, MatrixFrame attachGlobalFrame, MatrixFrame affectedShieldGlobalFrame, int numDamagedAgents, Agent attacker, Agent victim, GameEntity hitEntity)
             {
+                TryLogRangedPlannedVsActualHit(__instance, ____missilesDictionary, collisionData, attacker, victim);
                 Missile missile;
                 if (____missilesDictionary.TryGetValue(collisionData.AffectorWeaponSlotOrMissileIndex, out missile))
                 {

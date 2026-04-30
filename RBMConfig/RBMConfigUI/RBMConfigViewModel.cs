@@ -20,6 +20,12 @@ namespace RBMConfig
         public TextViewModel RealisticArrowArcText { get; }
         public SelectorVM<SelectorItemVM> RealisticArrowArc { get; }
 
+        public TextViewModel RbmAiAimCompensateBowCrossbowText { get; }
+        public SelectorVM<SelectorItemVM> RbmAiAimCompensateBowCrossbow { get; }
+
+        public TextViewModel RbmAiAimCompensateThrowingText { get; }
+        public SelectorVM<SelectorItemVM> RbmAiAimCompensateThrowing { get; }
+
         public TextViewModel HitStopEnabledText { get; }
         public SelectorVM<SelectorItemVM> HitStopEnabled { get; }
 
@@ -64,6 +70,15 @@ namespace RBMConfig
 
         public TextViewModel DebugLoggingEnabledText { get; }
         public SelectorVM<SelectorItemVM> DebugLoggingEnabled { get; }
+
+        public TextViewModel DebugMeleeLoggingEnabledText { get; }
+        public SelectorVM<SelectorItemVM> DebugMeleeLoggingEnabled { get; }
+
+        public TextViewModel DebugRangedLoggingEnabledText { get; }
+        public SelectorVM<SelectorItemVM> DebugRangedLoggingEnabled { get; }
+
+        public TextViewModel BattlePerfDebugEnabledText { get; }
+        public SelectorVM<SelectorItemVM> BattlePerfDebugEnabled { get; }
 
         [DataSourceProperty]
         public string ThrustModifiert
@@ -124,7 +139,34 @@ namespace RBMConfig
         {
             get
             {
-                return new TextObject("{=RBM_CON_033}Debug logging").ToString();
+                return new TextObject("{=RBM_CON_038}General debug logging").ToString();
+            }
+        }
+
+        [DataSourceProperty]
+        public string DebugMeleeLoggingt
+        {
+            get
+            {
+                return new TextObject("{=RBM_CON_039}Melee combat debug logging").ToString();
+            }
+        }
+
+        [DataSourceProperty]
+        public string DebugRangedLoggingt
+        {
+            get
+            {
+                return new TextObject("{=RBM_CON_040}Ranged combat debug logging").ToString();
+            }
+        }
+
+        [DataSourceProperty]
+        public string BattlePerfLoggingt
+        {
+            get
+            {
+                return new TextObject("{=RBM_CON_041}Battle performance diagnostics log").ToString();
             }
         }
 
@@ -188,6 +230,24 @@ namespace RBMConfig
             get
             {
                 return new TextObject("{=RBM_CON_011}Realistic Arrow Arc").ToString();
+            }
+        }
+
+        [DataSourceProperty]
+        public string AiAimCompBowCrossbowt
+        {
+            get
+            {
+                return new TextObject("{=RBM_CON_036}AI bow/crossbow aim compensation").ToString();
+            }
+        }
+
+        [DataSourceProperty]
+        public string AiAimCompThrowingt
+        {
+            get
+            {
+                return new TextObject("{=RBM_CON_037}AI throwing aim compensation").ToString();
             }
         }
 
@@ -335,6 +395,14 @@ namespace RBMConfig
             RealisticArrowArcText = new TextViewModel(new TextObject("{=RBM_CON_011}Realistic Arrow Arc"));
             RealisticArrowArc = new SelectorVM<SelectorItemVM>(realisticArrowArc, 0, null);
 
+            List<string> aimCompBowOptions = new List<string> { new TextObject("{=1JlzQIXE}Disabled").ToString(), new TextObject("{=tsPjK1Ke}Enabled").ToString() + " (" + new TextObject("{=fMSYE6Ii}Default").ToString() + ")" };
+            RbmAiAimCompensateBowCrossbowText = new TextViewModel(new TextObject("{=RBM_CON_036}AI bow/crossbow aim compensation"));
+            RbmAiAimCompensateBowCrossbow = new SelectorVM<SelectorItemVM>(aimCompBowOptions, 0, null);
+
+            List<string> aimCompThrowOptions = new List<string> { new TextObject("{=1JlzQIXE}Disabled").ToString(), new TextObject("{=tsPjK1Ke}Enabled").ToString() + " (" + new TextObject("{=fMSYE6Ii}Default").ToString() + ")" };
+            RbmAiAimCompensateThrowingText = new TextViewModel(new TextObject("{=RBM_CON_037}AI throwing aim compensation"));
+            RbmAiAimCompensateThrowing = new SelectorVM<SelectorItemVM>(aimCompThrowOptions, 0, null);
+
             ThrustModifierText = new TextViewModel(new TextObject("{=RBM_CON_021}Thrust weapon preference for AI (default at 0.05)"));
             ThrustModifier = new SelectorVM<SelectorItemVM>(thrustModifierList, 0, null);
 
@@ -397,6 +465,9 @@ namespace RBMConfig
             {
                 RealisticArrowArc.SelectedIndex = 0;
             }
+
+            RbmAiAimCompensateBowCrossbow.SelectedIndex = RBMConfig.rbmAiAimCompensateBowCrossbow ? 1 : 0;
+            RbmAiAimCompensateThrowing.SelectedIndex = RBMConfig.rbmAiAimCompensateThrowing ? 1 : 0;
 
             List<string> hitStopOptions = new List<string> { new TextObject("{=1JlzQIXE}Disabled").ToString(), new TextObject("{=tsPjK1Ke}Enabled").ToString() + " (" + new TextObject("{=fMSYE6Ii}Default").ToString() + ")" };
             HitStopEnabledText = new TextViewModel(new TextObject("{=RBM_CON_022}Slow Motion in Combat"));
@@ -476,8 +547,20 @@ namespace RBMConfig
             RBMTournamentEnabled = new SelectorVM<SelectorItemVM>(rbmTournamentEnabledOptions, 0, null);
 
             List<string> debugLoggingOptions = new List<string> { new TextObject("{=1JlzQIXE}Disabled").ToString() + " (" + new TextObject("{=fMSYE6Ii}Default").ToString() + ")", new TextObject("{=tsPjK1Ke}Enabled").ToString() };
-            DebugLoggingEnabledText = new TextViewModel(new TextObject("{=RBM_CON_033}Debug logging"));
+            DebugLoggingEnabledText = new TextViewModel(new TextObject("{=RBM_CON_038}General debug logging"));
             DebugLoggingEnabled = new SelectorVM<SelectorItemVM>(debugLoggingOptions, 0, null);
+
+            List<string> debugMeleeOptions = new List<string> { new TextObject("{=1JlzQIXE}Disabled").ToString() + " (" + new TextObject("{=fMSYE6Ii}Default").ToString() + ")", new TextObject("{=tsPjK1Ke}Enabled").ToString() };
+            DebugMeleeLoggingEnabledText = new TextViewModel(new TextObject("{=RBM_CON_039}Melee combat debug logging"));
+            DebugMeleeLoggingEnabled = new SelectorVM<SelectorItemVM>(debugMeleeOptions, 0, null);
+
+            List<string> debugRangedOptions = new List<string> { new TextObject("{=1JlzQIXE}Disabled").ToString() + " (" + new TextObject("{=fMSYE6Ii}Default").ToString() + ")", new TextObject("{=tsPjK1Ke}Enabled").ToString() };
+            DebugRangedLoggingEnabledText = new TextViewModel(new TextObject("{=RBM_CON_040}Ranged combat debug logging"));
+            DebugRangedLoggingEnabled = new SelectorVM<SelectorItemVM>(debugRangedOptions, 0, null);
+
+            List<string> battlePerfDebugOptions = new List<string> { new TextObject("{=1JlzQIXE}Disabled").ToString() + " (" + new TextObject("{=fMSYE6Ii}Default").ToString() + ")", new TextObject("{=tsPjK1Ke}Enabled").ToString() };
+            BattlePerfDebugEnabledText = new TextViewModel(new TextObject("{=RBM_CON_041}Battle performance diagnostics log"));
+            BattlePerfDebugEnabled = new SelectorVM<SelectorItemVM>(battlePerfDebugOptions, 0, null);
 
             if (RBMConfig.rbmCombatEnabled)
             {
@@ -516,6 +599,9 @@ namespace RBMConfig
             }
 
             DebugLoggingEnabled.SelectedIndex = RBMConfig.developerMode ? 1 : 0;
+            DebugMeleeLoggingEnabled.SelectedIndex = RBMConfig.developerMeleeDebug ? 1 : 0;
+            DebugRangedLoggingEnabled.SelectedIndex = RBMConfig.developerRangedDebug ? 1 : 0;
+            BattlePerfDebugEnabled.SelectedIndex = RBMConfig.battlePerfDebugEnabled ? 1 : 0;
 
             OnPropertyChanged("IsWeaponSkillSpeedOverrideSelectable");
         }
@@ -575,6 +661,9 @@ namespace RBMConfig
             {
                 RBMConfig.realisticArrowArc = true;
             }
+
+            RBMConfig.rbmAiAimCompensateBowCrossbow = RbmAiAimCompensateBowCrossbow.SelectedIndex == 1;
+            RBMConfig.rbmAiAimCompensateThrowing = RbmAiAimCompensateThrowing.SelectedIndex == 1;
 
             var newThrustModifier = float.Parse(thrustModifierList[ThrustModifier.SelectedIndex]);
             RBMConfig.ThrustMagnitudeModifier = newThrustModifier;
@@ -648,6 +737,9 @@ namespace RBMConfig
             }
 
             RBMConfig.developerMode = DebugLoggingEnabled.SelectedIndex == 1;
+            RBMConfig.developerMeleeDebug = DebugMeleeLoggingEnabled.SelectedIndex == 1;
+            RBMConfig.developerRangedDebug = DebugRangedLoggingEnabled.SelectedIndex == 1;
+            RBMConfig.battlePerfDebugEnabled = BattlePerfDebugEnabled.SelectedIndex == 1;
 
             RBMConfig.saveXmlConfig();
             //RBMConfig.parseXmlConfig();

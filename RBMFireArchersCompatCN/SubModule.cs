@@ -1,6 +1,5 @@
 using HarmonyLib;
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using TaleWorlds.CampaignSystem;
@@ -16,6 +15,7 @@ namespace RBMFireArchersCompatCN
 
         protected override void OnSubModuleLoad()
         {
+            RbmFireArchersAmmoConfig.PrepareUserFileIfMissing();
             Harmony.PatchAll(Assembly.GetExecutingAssembly());
         }
 
@@ -56,8 +56,9 @@ namespace RBMFireArchersCompatCN
                     return;
                 }
 
+                RbmFireArchersAmmoConfig.EnsureLoaded();
                 int patched = 0;
-                foreach (RbmAmmoTemplate template in RbmAmmoTemplate.All)
+                foreach (RbmFireArchersAmmoEntry template in RbmFireArchersAmmoConfig.Entries)
                 {
                     if (TryPatchOne(template))
                     {
@@ -73,7 +74,7 @@ namespace RBMFireArchersCompatCN
             }
         }
 
-        private static bool TryPatchOne(RbmAmmoTemplate template)
+        private static bool TryPatchOne(RbmFireArchersAmmoEntry template)
         {
             ItemObject item = Game.Current.ObjectManager.GetObject<ItemObject>(template.StringId);
             if (item == null)
@@ -102,7 +103,13 @@ namespace RBMFireArchersCompatCN
                 WeaponLengthBacking?.SetValue(w, template.WeaponLength);
             }
 
-            LogLine("  OK " + template.StringId + " -> thrust=" + template.ThrustDamage + " " + template.ThrustDamageType + ", missileSpeed=" + template.MissileSpeed + ", weight=" + template.Weight);
+            string label = string.IsNullOrEmpty(template.DisplayName) ? template.StringId : (template.StringId + " / " + template.DisplayName);
+            if (!string.IsNullOrEmpty(template.TroopsNote))
+            {
+                label += " [" + template.TroopsNote + "]";
+            }
+
+            LogLine("  OK " + label + " -> thrust=" + template.ThrustDamage + " " + template.ThrustDamageType + ", missileSpeed=" + template.MissileSpeed + ", weight=" + template.Weight);
             return true;
         }
 
@@ -120,39 +127,6 @@ namespace RBMFireArchersCompatCN
             }
         }
 
-        private sealed class RbmAmmoTemplate
-        {
-            public RbmAmmoTemplate(string stringId, float weight, int thrustDamage, DamageTypes thrustDamageType, int missileSpeed, int weaponLength)
-            {
-                StringId = stringId;
-                Weight = weight;
-                ThrustDamage = thrustDamage;
-                ThrustDamageType = thrustDamageType;
-                MissileSpeed = missileSpeed;
-                WeaponLength = weaponLength;
-            }
-
-            public string StringId { get; }
-            public float Weight { get; }
-            public int ThrustDamage { get; }
-            public DamageTypes ThrustDamageType { get; }
-            public int MissileSpeed { get; }
-            public int WeaponLength { get; }
-
-            public static readonly RbmAmmoTemplate[] All =
-            {
-                new RbmAmmoTemplate("fire_arrows_t", 0.10f, 135, DamageTypes.Cut, 100, 97),
-                new RbmAmmoTemplate("rbm_fire_arrows_80g", 0.08f, 135, DamageTypes.Cut, 80, 97),
-                new RbmAmmoTemplate("rbm_fire_arrows_100g", 0.10f, 135, DamageTypes.Cut, 100, 97),
-                new RbmAmmoTemplate("rbm_fire_arrows_125g", 0.125f, 135, DamageTypes.Cut, 125, 97),
-                new RbmAmmoTemplate("fire_bolt_t", 0.15f, 135, DamageTypes.Cut, 95, 47),
-                new RbmAmmoTemplate("rbm_fire_bolt_150g", 0.15f, 135, DamageTypes.Cut, 95, 47),
-                new RbmAmmoTemplate("fire_signal_arrows_ahmettan", 0.08f, 135, DamageTypes.Cut, 80, 97),
-                new RbmAmmoTemplate("whistling_signal_arrows_ahmettan", 0.08f, 135, DamageTypes.Cut, 80, 97),
-                new RbmAmmoTemplate("smoke_bolt_t", 0.15f, 135, DamageTypes.Cut, 95, 47),
-                new RbmAmmoTemplate("rbm_smoke_bolt_150g", 0.15f, 135, DamageTypes.Cut, 95, 47)
-            };
-        }
     }
 
     [HarmonyPatch(typeof(Campaign), "Tick")]
@@ -174,33 +148,14 @@ namespace RBMFireArchersCompatCN
 
     internal static class FireArcherAmmoRules
     {
-        private static readonly HashSet<string> FireArcherAmmoIds = new HashSet<string>
-        {
-            "fire_arrows_t",
-            "fire_bolt_t",
-            "fire_signal_arrows_ahmettan",
-            "whistling_signal_arrows_ahmettan",
-            "smoke_bolt_t",
-            "rbm_fire_arrows_80g",
-            "rbm_fire_arrows_100g",
-            "rbm_fire_arrows_125g",
-            "rbm_fire_bolt_150g",
-            "rbm_smoke_bolt_150g"
-        };
-
         public static bool IsFireArcherAmmo(ItemObject item)
         {
-            return item != null && FireArcherAmmoIds.Contains(item.StringId);
+            return item != null && RbmFireArchersAmmoConfig.IsFireArcherAmmoId(item.StringId);
         }
 
         public static float GetMinimumMagnitude(ItemObject item)
         {
-            if (item == null)
-            {
-                return 1.5f;
-            }
-
-            return item.Type == ItemObject.ItemTypeEnum.Bolts ? 12f : 8f;
+            return RbmFireArchersAmmoConfig.ResolveMinMagnitudeForItem(item);
         }
     }
 

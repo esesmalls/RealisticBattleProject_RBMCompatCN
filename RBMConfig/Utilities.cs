@@ -215,6 +215,15 @@ namespace RBMConfig
             XmlElement DeveloperMode = xmlconfig.CreateElement("DeveloperMode");
             DeveloperMode.InnerText = RBMConfig.developerMode ? "1" : "0";
             Config.AppendChild(DeveloperMode);
+            XmlElement DeveloperMeleeDebug = xmlconfig.CreateElement("DeveloperMeleeDebug");
+            DeveloperMeleeDebug.InnerText = RBMConfig.developerMeleeDebug ? "1" : "0";
+            Config.AppendChild(DeveloperMeleeDebug);
+            XmlElement DeveloperRangedDebug = xmlconfig.CreateElement("DeveloperRangedDebug");
+            DeveloperRangedDebug.InnerText = RBMConfig.developerRangedDebug ? "1" : "0";
+            Config.AppendChild(DeveloperRangedDebug);
+            XmlElement BattlePerfDebug = xmlconfig.CreateElement("BattlePerfDebug");
+            BattlePerfDebug.InnerText = RBMConfig.battlePerfDebugEnabled ? "1" : "0";
+            Config.AppendChild(BattlePerfDebug);
 
             //RBM tournament
             XmlElement RBMTournament = xmlconfig.CreateElement("RBMTournament");
@@ -298,6 +307,10 @@ namespace RBMConfig
             ArmorStatusUIEnabled.InnerText = RBMConfig.armorStatusUIEnabled ? "1" : "0";
             XmlElement RealisticArrowArc = xmlconfig.CreateElement("RealisticArrowArc");
             RealisticArrowArc.InnerText = RBMConfig.realisticArrowArc ? "1" : "0";
+            XmlElement RbmAiAimCompensateBowCrossbow = xmlconfig.CreateElement("RbmAiAimCompensateBowCrossbow");
+            RbmAiAimCompensateBowCrossbow.InnerText = RBMConfig.rbmAiAimCompensateBowCrossbow ? "1" : "0";
+            XmlElement RbmAiAimCompensateThrowing = xmlconfig.CreateElement("RbmAiAimCompensateThrowing");
+            RbmAiAimCompensateThrowing.InnerText = RBMConfig.rbmAiAimCompensateThrowing ? "1" : "0";
             XmlElement ThrustMagnitudeModifier = xmlconfig.CreateElement("ThrustMagnitudeModifier");
             ThrustMagnitudeModifier.InnerText = RBMConfig.ThrustMagnitudeModifier.ToString();
 
@@ -313,6 +326,8 @@ namespace RBMConfig
             Global.AppendChild(BluntTraumaBonus);
             Global.AppendChild(ArmorStatusUIEnabled);
             Global.AppendChild(RealisticArrowArc);
+            Global.AppendChild(RbmAiAimCompensateBowCrossbow);
+            Global.AppendChild(RbmAiAimCompensateThrowing);
             Global.AppendChild(ThrustMagnitudeModifier);
 
             //Weapon types

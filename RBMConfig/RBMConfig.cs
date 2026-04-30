@@ -17,6 +17,12 @@ namespace RBMConfig
         public static bool rbmAiEnabled = true;
         public static bool rbmCombatEnabled = true;
         public static bool developerMode = false;
+        /// <summary>Verbose melee combat file log (COMBAT_DMG, COMBAT_MAG, COMBAT_SPEED).</summary>
+        public static bool developerMeleeDebug = false;
+        /// <summary>Verbose ranged combat file log (COMBAT_RANGED, COMBAT_RANGED_HIT).</summary>
+        public static bool developerRangedDebug = false;
+        /// <summary>Periodic battle performance / context file log (PERF).</summary>
+        public static bool battlePerfDebugEnabled = false;
 
         //RBMAI
         public static bool hitStopEnabled = true;
@@ -31,6 +37,10 @@ namespace RBMConfig
 
         //RBMCombat
         public static bool realisticArrowArc = false;
+        /// <summary>Recompute pitch on AI bow/crossbow shots so the projectile lands on the engine's intended target despite RBM speed changes (no range/rate-of-fire impact).</summary>
+        public static bool rbmAiAimCompensateBowCrossbow = true;
+        /// <summary>Recompute pitch on AI throwing weapons (Javelin/ThrowingAxe/ThrowingKnife/Sling) so the projectile lands on the engine's intended target despite RBM speed changes.</summary>
+        public static bool rbmAiAimCompensateThrowing = true;
 
         public static bool armorStatusUIEnabled = true;
         public static float armorMultiplier = 2f;
@@ -120,6 +130,9 @@ namespace RBMConfig
             EnsureNode("/Config/RBMCombat", "WeaponTypes");
 
             developerMode = ReadOrCreate("/Config", "DeveloperMode", "0").Equals("1");
+            developerMeleeDebug = ReadOrCreate("/Config", "DeveloperMeleeDebug", "0").Equals("1");
+            developerRangedDebug = ReadOrCreate("/Config", "DeveloperRangedDebug", "0").Equals("1");
+            battlePerfDebugEnabled = ReadOrCreate("/Config", "BattlePerfDebug", "0").Equals("1");
 
             // Modules
             rbmTournamentEnabled = ReadOrCreate("/Config/RBMTournament", "Enabled", "1").Equals("1");
@@ -143,6 +156,8 @@ namespace RBMConfig
             // RBMCombat Global
             armorStatusUIEnabled = ReadOrCreate("/Config/RBMCombat/Global", "ArmorStatusUIEnabled", "1").Equals("1");
             realisticArrowArc = ReadOrCreate("/Config/RBMCombat/Global", "RealisticArrowArc", "0").Equals("1");
+            rbmAiAimCompensateBowCrossbow = ReadOrCreate("/Config/RBMCombat/Global", "RbmAiAimCompensateBowCrossbow", "1").Equals("1");
+            rbmAiAimCompensateThrowing = ReadOrCreate("/Config/RBMCombat/Global", "RbmAiAimCompensateThrowing", "1").Equals("1");
             armorMultiplier = float.Parse(ReadOrCreate("/Config/RBMCombat/Global", "ArmorMultiplier", "2"));
             armorPenetrationMessage = ReadOrCreate("/Config/RBMCombat/Global", "ArmorPenetrationMessage", "0").Equals("1");
             betterArrowVisuals = ReadOrCreate("/Config/RBMCombat/Global", "BetterArrowVisuals", "1").Equals("1");
@@ -197,6 +212,9 @@ namespace RBMConfig
                 ", Posture=" + postureEnabled +
                 ", Stamina=" + staminaEnabled +
                 ", DebugLog=" + developerMode +
+                ", MeleeDebug=" + developerMeleeDebug +
+                ", RangedDebug=" + developerRangedDebug +
+                ", BattlePerfDebug=" + battlePerfDebugEnabled +
                 ", RangedFireRateChanges=Disabled");
 
             saveXmlConfig();
@@ -218,6 +236,9 @@ namespace RBMConfig
         {
             //modules
             setInnerTextBoolean(xmlConfig.SelectSingleNode("/Config/DeveloperMode"), developerMode);
+            setInnerTextBoolean(xmlConfig.SelectSingleNode("/Config/DeveloperMeleeDebug"), developerMeleeDebug);
+            setInnerTextBoolean(xmlConfig.SelectSingleNode("/Config/DeveloperRangedDebug"), developerRangedDebug);
+            setInnerTextBoolean(xmlConfig.SelectSingleNode("/Config/BattlePerfDebug"), battlePerfDebugEnabled);
             setInnerTextBoolean(xmlConfig.SelectSingleNode("/Config/RBMTournament/Enabled"), rbmTournamentEnabled);
             setInnerTextBoolean(xmlConfig.SelectSingleNode("/Config/RBMAI/Enabled"), rbmAiEnabled);
             setInnerTextBoolean(xmlConfig.SelectSingleNode("/Config/RBMCombat/Enabled"), rbmCombatEnabled);
@@ -250,6 +271,8 @@ namespace RBMConfig
             //RBMCombat
             setInnerTextBoolean(xmlConfig.SelectSingleNode("/Config/RBMCombat/Global/ArmorStatusUIEnabled"), armorStatusUIEnabled);
             setInnerTextBoolean(xmlConfig.SelectSingleNode("/Config/RBMCombat/Global/RealisticArrowArc"), realisticArrowArc);
+            setInnerTextBoolean(xmlConfig.SelectSingleNode("/Config/RBMCombat/Global/RbmAiAimCompensateBowCrossbow"), rbmAiAimCompensateBowCrossbow);
+            setInnerTextBoolean(xmlConfig.SelectSingleNode("/Config/RBMCombat/Global/RbmAiAimCompensateThrowing"), rbmAiAimCompensateThrowing);
             setInnerText(xmlConfig.SelectSingleNode("/Config/RBMCombat/Global/ArmorMultiplier"), armorMultiplier.ToString());
             setInnerTextBoolean(xmlConfig.SelectSingleNode("/Config/RBMCombat/Global/ArmorPenetrationMessage"), armorPenetrationMessage);
             setInnerTextBoolean(xmlConfig.SelectSingleNode("/Config/RBMCombat/Global/BetterArrowVisuals"), betterArrowVisuals);

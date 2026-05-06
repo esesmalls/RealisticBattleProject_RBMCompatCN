@@ -15,6 +15,18 @@ thrust/missile values. Check the log:
 Each run lists whether each ammo id was patched and the thrust/missile/weight
 values written.
 
+## Compatibility mode (UI)
+
+In RBM config UI, choose:
+
+- `STP only`: keep FireArchers signal/whistling/smoke behavior only for original STP/FireArchers ammo IDs.
+- `Extend to RBM`: allow RBM compat ammo IDs to trigger fire/signal/whistling/smoke paths too.
+
+Related toggles:
+
+- `FireArchers compat debug logging`
+- `Runtime ammo backing-field rewrite`
+
 ## User ammo stats config (single file)
 
 Runtime stats (weight, thrust, missile speed, etc.) are loaded from:
@@ -110,3 +122,9 @@ The original FireArchers IDs are still overridden as fallbacks. The STP variants
 are also recognized by this patch's RBM impact floor. If FireArchers changes its
 fire-arrow extension system in a future update, verify that the variant IDs still
 receive the intended burn/smoke behavior.
+
+## PerfectFireArrows
+
+Do not enable `PerfectFireArrows` together with `FireArchers` if you want stable
+visual/effect behavior. They both alter fire-ammo visual/effect pipelines and can
+stack on the same agent.

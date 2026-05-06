@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Xml;
 
@@ -224,6 +224,15 @@ namespace RBMConfig
             XmlElement BattlePerfDebug = xmlconfig.CreateElement("BattlePerfDebug");
             BattlePerfDebug.InnerText = RBMConfig.battlePerfDebugEnabled ? "1" : "0";
             Config.AppendChild(BattlePerfDebug);
+            XmlElement FireArchersDebugLog = xmlconfig.CreateElement("FireArchersDebugLog");
+            FireArchersDebugLog.InnerText = RBMConfig.fireArchersDebugLog ? "1" : "0";
+            Config.AppendChild(FireArchersDebugLog);
+            XmlElement FireArchersCompatMode = xmlconfig.CreateElement("FireArchersCompatMode");
+            FireArchersCompatMode.InnerText = RBMConfig.fireArchersCompatMode;
+            Config.AppendChild(FireArchersCompatMode);
+            XmlElement RbmCombatRangedMissileBackingFieldRewrite = xmlconfig.CreateElement("RbmCombatRangedMissileBackingFieldRewrite");
+            RbmCombatRangedMissileBackingFieldRewrite.InnerText = RBMConfig.rbmCombatRangedMissileBackingFieldRewrite ? "1" : "0";
+            Config.AppendChild(RbmCombatRangedMissileBackingFieldRewrite);
 
             //RBM tournament
             XmlElement RBMTournament = xmlconfig.CreateElement("RBMTournament");
@@ -311,6 +320,8 @@ namespace RBMConfig
             RbmAiAimCompensateBowCrossbow.InnerText = RBMConfig.rbmAiAimCompensateBowCrossbow ? "1" : "0";
             XmlElement RbmAiAimCompensateThrowing = xmlconfig.CreateElement("RbmAiAimCompensateThrowing");
             RbmAiAimCompensateThrowing.InnerText = RBMConfig.rbmAiAimCompensateThrowing ? "1" : "0";
+            XmlElement BowCrossbowSkillDrawTuning = xmlconfig.CreateElement("BowCrossbowSkillDrawTuning");
+            BowCrossbowSkillDrawTuning.InnerText = RBMConfig.rbmBowCrossbowSkillDrawTuning ? "1" : "0";
             XmlElement ThrustMagnitudeModifier = xmlconfig.CreateElement("ThrustMagnitudeModifier");
             ThrustMagnitudeModifier.InnerText = RBMConfig.ThrustMagnitudeModifier.ToString();
 
@@ -328,6 +339,7 @@ namespace RBMConfig
             Global.AppendChild(RealisticArrowArc);
             Global.AppendChild(RbmAiAimCompensateBowCrossbow);
             Global.AppendChild(RbmAiAimCompensateThrowing);
+            Global.AppendChild(BowCrossbowSkillDrawTuning);
             Global.AppendChild(ThrustMagnitudeModifier);
 
             //Weapon types

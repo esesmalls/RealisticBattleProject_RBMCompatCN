@@ -1,6 +1,7 @@
 using HarmonyLib;
 using Helpers;
 using SandBox.GameComponents;
+using System.Reflection;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.Core;
 using TaleWorlds.Localization;
@@ -29,6 +30,20 @@ namespace RBMAI
                 case EffectIncrementType.AddFactor:
                     stat.AddFactor(number, text);
                     break;
+            }
+        }
+
+        private static void AddBowReadySpeedBonus(CharacterObject characterObject, ref ExplainedNumber stat)
+        {
+            string[] names = { "BowDrawingSpeed", "BowDrawSpeed", "BowSpeed" };
+            foreach (string name in names)
+            {
+                PropertyInfo p = typeof(DefaultSkillEffects).GetProperty(name, BindingFlags.Public | BindingFlags.Static);
+                if (p?.GetValue(null, null) is SkillEffect effect)
+                {
+                    SkillHelper.AddSkillBonusForCharacter(effect, characterObject, ref stat);
+                    return;
+                }
             }
         }
 
@@ -77,6 +92,10 @@ namespace RBMAI
                 else if (equippedWeaponComponent.RelevantSkill == DefaultSkills.Crossbow)
                 {
                     SkillHelper.AddSkillBonusForCharacter(DefaultSkillEffects.CrossbowReloadSpeed, characterObject, ref stat3);
+                }
+                else if (equippedWeaponComponent.RelevantSkill == DefaultSkills.Bow)
+                {
+                    AddBowReadySpeedBonus(characterObject, ref stat2);
                 }
                 else if (equippedWeaponComponent.RelevantSkill == DefaultSkills.Throwing)
                 {

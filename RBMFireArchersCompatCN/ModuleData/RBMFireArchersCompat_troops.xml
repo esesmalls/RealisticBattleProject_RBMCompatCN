@@ -1,8 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 使用 FireArchers / STP 既有 legacy 弹药 ID，保证 StpOnly 下由 FireArchers 原生识别火箭；
+     ExtendToRbm 额外只通过代码别名识别 rbm_*，不在此混用 rbm_ 装备以免 StpOnly 失去火箭特效。 -->
 <NPCCharacters>
-  <!--
-    Intentionally empty.
-    FireArchers compatibility now uses runtime hooks only to avoid
-    accidental troop appearance/equipment XML overrides.
-  -->
+  <NPCCharacter id="battanian_trained_fire_archer" default_group="Ranged" level="31" name="{=zkVWALaFT}Battanian Trained Fire Archer" occupation="Soldier" culture="Culture.battania">
+    <Equipments><EquipmentRoster><equipment slot="Item1" id="Item.fire_arrows_t" /><equipment slot="Item2" id="Item.fire_arrows_t" /></EquipmentRoster></Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="khuzait_fire_archer" default_group="Ranged" level="31" name="{=DlIU2vJBT}Khuzait Fire Archer" occupation="Soldier" culture="Culture.khuzait">
+    <Equipments><EquipmentRoster><equipment slot="Item1" id="Item.fire_arrows_t" /><equipment slot="Item2" id="Item.fire_arrows_t" /></EquipmentRoster></Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="aserai_master_fire_archer" default_group="Ranged" level="31" name="{=B4ls6R2bT}Aserai Master Fire Archer" occupation="Soldier" culture="Culture.aserai">
+    <Equipments><EquipmentRoster><equipment slot="Item1" id="Item.fire_arrows_t" /><equipment slot="Item2" id="Item.fire_arrows_t" /></EquipmentRoster></Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="sturgian_veteran_fire_bowman" default_group="Ranged" level="31" name="{=KjyRN3L4T}Sturgian Veteran Fire Bowman" occupation="Soldier" culture="Culture.sturgia">
+    <Equipments><EquipmentRoster><equipment slot="Item1" id="Item.fire_arrows_t" /><equipment slot="Item2" id="Item.fire_arrows_t" /></EquipmentRoster></Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="imperial_sergeant_fire_crossbowman" default_group="Ranged" level="31" name="{=n1lYqt6sT}Imperial Sergeant Fire Crossbowman" occupation="Soldier" culture="Culture.empire">
+    <Equipments><EquipmentRoster><equipment slot="Item1" id="Item.fire_bolt_t" /><equipment slot="Item2" id="Item.fire_bolt_t" /></EquipmentRoster></Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="vlandian_fire_sharpshooter" default_group="Ranged" level="31" name="{=YrY7x39KT}Vlandian Fire Sharpshooter" occupation="Soldier" culture="Culture.vlandia">
+    <Equipments><EquipmentRoster><equipment slot="Item1" id="Item.fire_bolt_t" /><equipment slot="Item2" id="Item.fire_bolt_t" /></EquipmentRoster></Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="vlandian_smoke_sharpshooter" default_group="Ranged" level="31" name="{=xrdqQ0wKT}Vlandian Smoke Sharpshooter" occupation="Soldier" culture="Culture.vlandia">
+    <Equipments><EquipmentRoster><equipment slot="Item1" id="Item.smoke_bolt_t" /><equipment slot="Item2" id="Item.smoke_bolt_t" /></EquipmentRoster></Equipments>
+  </NPCCharacter>
 </NPCCharacters>

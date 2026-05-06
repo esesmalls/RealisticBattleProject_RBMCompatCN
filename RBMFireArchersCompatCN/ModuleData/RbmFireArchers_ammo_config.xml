@@ -50,4 +50,12 @@
         name="RBM 150g smoke bolt"
         troopsNote="Vlandian Smoke Sharpshooter (compat)"
         weight="0.15" thrustDamage="135" thrustDamageType="Cut" missileSpeed="95" weaponLength="47" />
+  <Ammo id="rbm_signal_arrows_80g"
+        name="RBM signal arrow 80g"
+        troopsNote="ExtendToRbm 模式可用于 RBM 兵种"
+        weight="0.08" thrustDamage="135" thrustDamageType="Cut" missileSpeed="80" weaponLength="97" />
+  <Ammo id="rbm_whistling_arrows_80g"
+        name="RBM whistling arrow 80g"
+        troopsNote="ExtendToRbm 模式可用于 RBM 兵种"
+        weight="0.08" thrustDamage="135" thrustDamageType="Cut" missileSpeed="80" weaponLength="97" />
 </RbmFireArchersAmmoConfig>

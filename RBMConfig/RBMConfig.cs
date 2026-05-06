@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.IO;
 using System.Xml;
 
@@ -23,6 +23,10 @@ namespace RBMConfig
         public static bool developerRangedDebug = false;
         /// <summary>Periodic battle performance / context file log (PERF).</summary>
         public static bool battlePerfDebugEnabled = false;
+        public static bool fireArchersDebugLog = false;
+        public static bool rbmCombatRangedMissileBackingFieldRewrite = false;
+        // 0 = STP only, 1 = extend effects to RBM compat ammo ids.
+        public static string fireArchersCompatMode = "0";
 
         //RBMAI
         public static bool hitStopEnabled = true;
@@ -41,6 +45,8 @@ namespace RBMConfig
         public static bool rbmAiAimCompensateBowCrossbow = true;
         /// <summary>Recompute pitch on AI throwing weapons (Javelin/ThrowingAxe/ThrowingKnife/Sling) so the projectile lands on the engine's intended target despite RBM speed changes.</summary>
         public static bool rbmAiAimCompensateThrowing = true;
+        /// <summary>Skill vs weapon difficulty adjusts bow/crossbow missile speed (draw completion) and RBM thrust-speed stats on equip. Disable for legacy RBM behavior (physics-only missile speed).</summary>
+        public static bool rbmBowCrossbowSkillDrawTuning = true;
 
         public static bool armorStatusUIEnabled = true;
         public static float armorMultiplier = 2f;
@@ -133,6 +139,9 @@ namespace RBMConfig
             developerMeleeDebug = ReadOrCreate("/Config", "DeveloperMeleeDebug", "0").Equals("1");
             developerRangedDebug = ReadOrCreate("/Config", "DeveloperRangedDebug", "0").Equals("1");
             battlePerfDebugEnabled = ReadOrCreate("/Config", "BattlePerfDebug", "0").Equals("1");
+            fireArchersDebugLog = ReadOrCreate("/Config", "FireArchersDebugLog", "0").Equals("1");
+            rbmCombatRangedMissileBackingFieldRewrite = ReadOrCreate("/Config", "RbmCombatRangedMissileBackingFieldRewrite", "0").Equals("1");
+            fireArchersCompatMode = ReadOrCreate("/Config", "FireArchersCompatMode", "0");
 
             // Modules
             rbmTournamentEnabled = ReadOrCreate("/Config/RBMTournament", "Enabled", "1").Equals("1");
@@ -158,6 +167,7 @@ namespace RBMConfig
             realisticArrowArc = ReadOrCreate("/Config/RBMCombat/Global", "RealisticArrowArc", "0").Equals("1");
             rbmAiAimCompensateBowCrossbow = ReadOrCreate("/Config/RBMCombat/Global", "RbmAiAimCompensateBowCrossbow", "1").Equals("1");
             rbmAiAimCompensateThrowing = ReadOrCreate("/Config/RBMCombat/Global", "RbmAiAimCompensateThrowing", "1").Equals("1");
+            rbmBowCrossbowSkillDrawTuning = ReadOrCreate("/Config/RBMCombat/Global", "BowCrossbowSkillDrawTuning", "1").Equals("1");
             armorMultiplier = float.Parse(ReadOrCreate("/Config/RBMCombat/Global", "ArmorMultiplier", "2"));
             armorPenetrationMessage = ReadOrCreate("/Config/RBMCombat/Global", "ArmorPenetrationMessage", "0").Equals("1");
             betterArrowVisuals = ReadOrCreate("/Config/RBMCombat/Global", "BetterArrowVisuals", "1").Equals("1");
@@ -214,7 +224,11 @@ namespace RBMConfig
                 ", DebugLog=" + developerMode +
                 ", MeleeDebug=" + developerMeleeDebug +
                 ", RangedDebug=" + developerRangedDebug +
+                ", BowCrossbowSkillDrawTuning=" + rbmBowCrossbowSkillDrawTuning +
                 ", BattlePerfDebug=" + battlePerfDebugEnabled +
+                ", FireArchersDebug=" + fireArchersDebugLog +
+                ", FireArchersCompatMode=" + fireArchersCompatMode +
+                ", FireArchersBackingFieldRewrite=" + rbmCombatRangedMissileBackingFieldRewrite +
                 ", RangedFireRateChanges=Disabled");
 
             saveXmlConfig();
@@ -239,6 +253,9 @@ namespace RBMConfig
             setInnerTextBoolean(xmlConfig.SelectSingleNode("/Config/DeveloperMeleeDebug"), developerMeleeDebug);
             setInnerTextBoolean(xmlConfig.SelectSingleNode("/Config/DeveloperRangedDebug"), developerRangedDebug);
             setInnerTextBoolean(xmlConfig.SelectSingleNode("/Config/BattlePerfDebug"), battlePerfDebugEnabled);
+            setInnerTextBoolean(xmlConfig.SelectSingleNode("/Config/FireArchersDebugLog"), fireArchersDebugLog);
+            setInnerTextBoolean(xmlConfig.SelectSingleNode("/Config/RbmCombatRangedMissileBackingFieldRewrite"), rbmCombatRangedMissileBackingFieldRewrite);
+            setInnerText(xmlConfig.SelectSingleNode("/Config/FireArchersCompatMode"), fireArchersCompatMode);
             setInnerTextBoolean(xmlConfig.SelectSingleNode("/Config/RBMTournament/Enabled"), rbmTournamentEnabled);
             setInnerTextBoolean(xmlConfig.SelectSingleNode("/Config/RBMAI/Enabled"), rbmAiEnabled);
             setInnerTextBoolean(xmlConfig.SelectSingleNode("/Config/RBMCombat/Enabled"), rbmCombatEnabled);
@@ -273,6 +290,7 @@ namespace RBMConfig
             setInnerTextBoolean(xmlConfig.SelectSingleNode("/Config/RBMCombat/Global/RealisticArrowArc"), realisticArrowArc);
             setInnerTextBoolean(xmlConfig.SelectSingleNode("/Config/RBMCombat/Global/RbmAiAimCompensateBowCrossbow"), rbmAiAimCompensateBowCrossbow);
             setInnerTextBoolean(xmlConfig.SelectSingleNode("/Config/RBMCombat/Global/RbmAiAimCompensateThrowing"), rbmAiAimCompensateThrowing);
+            setInnerTextBoolean(xmlConfig.SelectSingleNode("/Config/RBMCombat/Global/BowCrossbowSkillDrawTuning"), rbmBowCrossbowSkillDrawTuning);
             setInnerText(xmlConfig.SelectSingleNode("/Config/RBMCombat/Global/ArmorMultiplier"), armorMultiplier.ToString());
             setInnerTextBoolean(xmlConfig.SelectSingleNode("/Config/RBMCombat/Global/ArmorPenetrationMessage"), armorPenetrationMessage);
             setInnerTextBoolean(xmlConfig.SelectSingleNode("/Config/RBMCombat/Global/BetterArrowVisuals"), betterArrowVisuals);

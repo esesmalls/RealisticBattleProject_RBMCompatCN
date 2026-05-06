@@ -1,4 +1,4 @@
-﻿using HarmonyLib;
+using HarmonyLib;
 using JetBrains.Annotations;
 using NetworkMessages.FromServer;
 using System;
@@ -300,6 +300,18 @@ namespace RBMCombat
             return weaponClass == WeaponClass.Bow || weaponClass == WeaponClass.Crossbow;
         }
 
+        private static bool IsFireArchersAmmoItem(ItemObject ammo)
+        {
+            if (ammo == null || string.IsNullOrEmpty(ammo.StringId))
+            {
+                return false;
+            }
+
+            string id = ammo.StringId;
+            return id == "fire_arrows_t" || id == "fire_bolt_t" || id == "fire_signal_arrows_ahmettan" || id == "whistling_signal_arrows_ahmettan" || id == "smoke_bolt_t" ||
+                   id.StartsWith("rbm_fire_", StringComparison.Ordinal) || id.StartsWith("rbm_signal_", StringComparison.Ordinal) || id.StartsWith("rbm_whistling_", StringComparison.Ordinal);
+        }
+
         /// <summary>
         /// Re-solves vertical launch angle for the current speed so AI shots match RBM missile speed + air friction (engine aim used vanilla speed).
         /// Preserves speed and horizontal aim toward target XY; returns false if unchanged.
@@ -409,9 +421,47 @@ namespace RBMCombat
                                 weaponStatsData[i].DefendSpeed = handlingReal;
                             }
 
+                            if (RBMConfig.RBMConfig.developerRangedDebug &&
+                                IsBowOrCrossbow((WeaponClass)weaponStatsData[i].WeaponClass) &&
+                                weaponData.GetItemObject() != null)
+                            {
+                                ItemObject wit = weaponData.GetItemObject();
+                                int thrustXml = ee.GetModifiedThrustSpeedForUsage(i);
+                                string tuneFlag = RBMConfig.RBMConfig.rbmBowCrossbowSkillDrawTuning ? "on" : "off";
+
+                                if (swingSpeedReal >= 0 && thrustSpeedReal >= 0 && handlingReal >= 0)
+                                {
+                                    RBMConfig.SelectiveDebug.Log(
+                                        "COMBAT_RANGED",
+                                        "WeaponEquipped ranged skillDrawTune=" + tuneFlag +
+                                        ", thrustXml=" + thrustXml +
+                                        ", thrustSp(applied)=" + thrustSpeedReal +
+                                        ", swingSp(applied)=" + swingSpeedReal +
+                                        ", defend(applied)=" + handlingReal +
+                                        ", effSkill=" + ef +
+                                        ", effDR=" + effectiveSkillDR.ToString("F1") +
+                                        ", diff=" + wit.Difficulty +
+                                        ", item=" + wit.StringId +
+                                        ", agentIdx=" + __instance.Index);
+                                }
+                                else
+                                {
+                                    RBMConfig.SelectiveDebug.Log(
+                                        "COMBAT_RANGED",
+                                        "WeaponEquipped ranged skillDrawTune=" + tuneFlag +
+                                        " thrustXml=" + thrustXml +
+                                        " (no RBM bow/crossbow stat overwrite; vanilla thrust/swing/handling)" +
+                                        ", effSkill=" + ef +
+                                        ", effDR=" + effectiveSkillDR.ToString("F1") +
+                                        ", diff=" + wit.Difficulty +
+                                        ", item=" + wit.StringId +
+                                        ", agentIdx=" + __instance.Index);
+                                }
+                            }
+
                             if (IsBowOrCrossbow((WeaponClass)weaponStatsData[i].WeaponClass))
                             {
-                                // Compatibility build: keep projectile physics, but do not alter bow/crossbow fire rate or ready-state flags.
+                                // Bow/crossbow: thrust/swing/defend updated above via CalculateVisualSpeeds; skip throwable missile branch.
                                 continue;
                             }
 
@@ -559,7 +609,17 @@ namespace RBMCombat
                         }
                         else
                         {
-                            calculatedMissileSpeed = Utilities.calculateMissileSpeed(ammoWeight, missionWeapon.CurrentUsageItem.ItemUsage, missionWeapon.CurrentUsageItem.MissileSpeed + msModifier);
+                            SkillObject rangedSk = missionWeapon.Item != null ? missionWeapon.Item.RelevantSkill : null;
+                            int effRanged = -1;
+                            int wDiff = 0;
+                            if (rangedSk != null && missionWeapon.Item != null && mwWsd != null && mwWsd.Length > 0 &&
+                                (mwWsd[0].WeaponClass == (int)WeaponClass.Bow || mwWsd[0].WeaponClass == (int)WeaponClass.Crossbow))
+                            {
+                                effRanged = MissionGameModels.Current.AgentStatCalculateModel.GetEffectiveSkill(__instance, rangedSk);
+                                wDiff = missionWeapon.Item.Difficulty;
+                            }
+
+                            calculatedMissileSpeed = Utilities.calculateMissileSpeed(ammoWeight, missionWeapon.CurrentUsageItem.ItemUsage, missionWeapon.CurrentUsageItem.MissileSpeed + msModifier, effRanged, wDiff);
                         }
                         rangedWeaponMW[missionWeapon.GetModifiedItemName().ToString()] = missionWeapon;
 
@@ -743,7 +803,37 @@ namespace RBMCombat
                     }
                     else
                     {
-                        calculatedMissileSpeed = Utilities.calculateMissileSpeed(ammoWeight, missionWeapon.CurrentUsageItem.ItemUsage, rangedWeaponStats[min].getDrawWeight() + msModifier);
+                        SkillObject rskShoot = missionWeapon.Item != null ? missionWeapon.Item.RelevantSkill : null;
+                        int effShoot = -1;
+                        int diffShoot = 0;
+                        if (rskShoot != null && missionWeapon.Item != null &&
+                            (wsd[0].WeaponClass == (int)WeaponClass.Bow || wsd[0].WeaponClass == (int)WeaponClass.Crossbow))
+                        {
+                            effShoot = MissionGameModels.Current.AgentStatCalculateModel.GetEffectiveSkill(shooterAgent, rskShoot);
+                            diffShoot = missionWeapon.Item.Difficulty;
+                        }
+
+                        int drawWt = rangedWeaponStats[min].getDrawWeight() + msModifier;
+                        calculatedMissileSpeed = Utilities.calculateMissileSpeed(ammoWeight, missionWeapon.CurrentUsageItem.ItemUsage, drawWt, effShoot, diffShoot);
+
+                        if (RBMConfig.RBMConfig.developerRangedDebug &&
+                            (wsd[0].WeaponClass == (int)WeaponClass.Bow || wsd[0].WeaponClass == (int)WeaponClass.Crossbow))
+                        {
+                            int physOnlyMs = Utilities.calculateMissileSpeed(ammoWeight, missionWeapon.CurrentUsageItem.ItemUsage, drawWt);
+                            float msMult = physOnlyMs > 0 ? calculatedMissileSpeed / (float)physOnlyMs : 1f;
+                            string tuneFlag = RBMConfig.RBMConfig.rbmBowCrossbowSkillDrawTuning ? "on" : "off";
+                            RBMConfig.SelectiveDebug.Log(
+                                "COMBAT_RANGED",
+                                "OnAgentShootMissile missileSpeed phys=" + physOnlyMs +
+                                " final=" + calculatedMissileSpeed +
+                                " msSkillMult=" + msMult.ToString("F3") +
+                                " skillDrawTune=" + tuneFlag +
+                                " skill=" + effShoot +
+                                " diff=" + diffShoot +
+                                " usage=" + missionWeapon.CurrentUsageItem.ItemUsage +
+                                " weapon=" + (missionWeapon.Item?.StringId ?? "?") +
+                                " agentIdx=" + shooterAgent.Index);
+                        }
                     }
 
                     Vec3 shooterAgentVelocity = new Vec3(shooterAgent.Velocity, -1);
@@ -775,14 +865,15 @@ namespace RBMCombat
                         targetTorsoLog.z += 1.0f;
                     }
 
-                    if (RBMConfig.RBMConfig.rbmAiAimCompensateBowCrossbow && shooterAgent != null && shooterAgent.IsAIControlled &&
+                    bool fireArchersAmmo = IsFireArchersAmmoItem(missionWeapon.AmmoWeapon.Item);
+                    if (RBMConfig.RBMConfig.rbmAiAimCompensateBowCrossbow && shooterAgent != null && shooterAgent.IsAIControlled && !fireArchersAmmo &&
                         (wsd[0].WeaponClass == (int)WeaponClass.Bow || wsd[0].WeaponClass == (int)WeaponClass.Crossbow))
                     {
                         aimCompApplied = TryRecomputePitchTowardTarget(shooterAgent, missionWeapon, position, ref velocity, (WeaponClass)wsd[0].WeaponClass) || aimCompApplied;
                     }
 
                     //if (shooterAgent != null && !shooterAgent.IsAIControlled && !BannerlordConfig.DisplayTargetingReticule && (wsd[0].WeaponClass == (int)WeaponClass.Bow || wsd[0].WeaponClass == (int)WeaponClass.Crossbow))
-                    bool realisticArcWillApply = shooterAgent != null && !shooterAgent.IsAIControlled && RBMConfig.RBMConfig.rbmCombatEnabled && RBMConfig.RBMConfig.realisticArrowArc && (wsd[0].WeaponClass == (int)WeaponClass.Bow || wsd[0].WeaponClass == (int)WeaponClass.Crossbow);
+                    bool realisticArcWillApply = shooterAgent != null && !shooterAgent.IsAIControlled && !fireArchersAmmo && RBMConfig.RBMConfig.rbmCombatEnabled && RBMConfig.RBMConfig.realisticArrowArc && (wsd[0].WeaponClass == (int)WeaponClass.Bow || wsd[0].WeaponClass == (int)WeaponClass.Crossbow);
                     if (realisticArcWillApply)
                     {
 

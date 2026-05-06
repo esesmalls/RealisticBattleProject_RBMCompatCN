@@ -26,6 +26,9 @@ namespace RBMConfig
         public TextViewModel RbmAiAimCompensateThrowingText { get; }
         public SelectorVM<SelectorItemVM> RbmAiAimCompensateThrowing { get; }
 
+        public TextViewModel BowCrossbowSkillDrawTuningText { get; }
+        public SelectorVM<SelectorItemVM> BowCrossbowSkillDrawTuning { get; }
+
         public TextViewModel HitStopEnabledText { get; }
         public SelectorVM<SelectorItemVM> HitStopEnabled { get; }
 
@@ -79,6 +82,15 @@ namespace RBMConfig
 
         public TextViewModel BattlePerfDebugEnabledText { get; }
         public SelectorVM<SelectorItemVM> BattlePerfDebugEnabled { get; }
+
+        public TextViewModel FireArchersCompatModeText { get; }
+        public SelectorVM<SelectorItemVM> FireArchersCompatMode { get; }
+
+        public TextViewModel FireArchersDebugLogText { get; }
+        public SelectorVM<SelectorItemVM> FireArchersDebugLog { get; }
+
+        public TextViewModel FireArchersBackingFieldRewriteText { get; }
+        public SelectorVM<SelectorItemVM> FireArchersBackingFieldRewrite { get; }
 
         [DataSourceProperty]
         public string ThrustModifiert
@@ -171,6 +183,33 @@ namespace RBMConfig
         }
 
         [DataSourceProperty]
+        public string FireArchersCompatModet
+        {
+            get
+            {
+                return new TextObject("{=RBM_CON_042}FireArchers compatibility mode").ToString();
+            }
+        }
+
+        [DataSourceProperty]
+        public string FireArchersDebugLogt
+        {
+            get
+            {
+                return new TextObject("{=RBM_CON_043}FireArchers compat debug logging").ToString();
+            }
+        }
+
+        [DataSourceProperty]
+        public string FireArchersBackingFieldRewritet
+        {
+            get
+            {
+                return new TextObject("{=RBM_CON_044}Runtime ammo backing-field rewrite").ToString();
+            }
+        }
+
+        [DataSourceProperty]
         public string TroopOverhault
         {
             get
@@ -248,6 +287,15 @@ namespace RBMConfig
             get
             {
                 return new TextObject("{=RBM_CON_037}AI throwing aim compensation").ToString();
+            }
+        }
+
+        [DataSourceProperty]
+        public string BowCrossbowSkillDrawTuningt
+        {
+            get
+            {
+                return new TextObject("{=RBM_CON_047}Bow/crossbow skill vs difficulty").ToString();
             }
         }
 
@@ -403,6 +451,10 @@ namespace RBMConfig
             RbmAiAimCompensateThrowingText = new TextViewModel(new TextObject("{=RBM_CON_037}AI throwing aim compensation"));
             RbmAiAimCompensateThrowing = new SelectorVM<SelectorItemVM>(aimCompThrowOptions, 0, null);
 
+            List<string> bowSkillDrawOptions = new List<string> { new TextObject("{=1JlzQIXE}Disabled").ToString(), new TextObject("{=tsPjK1Ke}Enabled").ToString() + " (" + new TextObject("{=fMSYE6Ii}Default").ToString() + ")" };
+            BowCrossbowSkillDrawTuningText = new TextViewModel(new TextObject("{=RBM_CON_047}Bow/crossbow skill vs difficulty (range & equip draw stats)"));
+            BowCrossbowSkillDrawTuning = new SelectorVM<SelectorItemVM>(bowSkillDrawOptions, 0, null);
+
             ThrustModifierText = new TextViewModel(new TextObject("{=RBM_CON_021}Thrust weapon preference for AI (default at 0.05)"));
             ThrustModifier = new SelectorVM<SelectorItemVM>(thrustModifierList, 0, null);
 
@@ -468,6 +520,7 @@ namespace RBMConfig
 
             RbmAiAimCompensateBowCrossbow.SelectedIndex = RBMConfig.rbmAiAimCompensateBowCrossbow ? 1 : 0;
             RbmAiAimCompensateThrowing.SelectedIndex = RBMConfig.rbmAiAimCompensateThrowing ? 1 : 0;
+            BowCrossbowSkillDrawTuning.SelectedIndex = RBMConfig.rbmBowCrossbowSkillDrawTuning ? 1 : 0;
 
             List<string> hitStopOptions = new List<string> { new TextObject("{=1JlzQIXE}Disabled").ToString(), new TextObject("{=tsPjK1Ke}Enabled").ToString() + " (" + new TextObject("{=fMSYE6Ii}Default").ToString() + ")" };
             HitStopEnabledText = new TextViewModel(new TextObject("{=RBM_CON_022}Slow Motion in Combat"));
@@ -562,6 +615,22 @@ namespace RBMConfig
             BattlePerfDebugEnabledText = new TextViewModel(new TextObject("{=RBM_CON_041}Battle performance diagnostics log"));
             BattlePerfDebugEnabled = new SelectorVM<SelectorItemVM>(battlePerfDebugOptions, 0, null);
 
+            List<string> fireArchersCompatModeOptions = new List<string>
+            {
+                new TextObject("{=RBM_CON_045}STP only (do not extend signal/whistling/smoke to RBM ammo IDs)").ToString() + " (" + new TextObject("{=fMSYE6Ii}Default").ToString() + ")",
+                new TextObject("{=RBM_CON_046}Extend to RBM ammo IDs (fire/signal/whistling/smoke)").ToString()
+            };
+            FireArchersCompatModeText = new TextViewModel(new TextObject("{=RBM_CON_042}FireArchers compatibility mode"));
+            FireArchersCompatMode = new SelectorVM<SelectorItemVM>(fireArchersCompatModeOptions, 0, null);
+
+            List<string> fireArchersDebugLogOptions = new List<string> { new TextObject("{=1JlzQIXE}Disabled").ToString() + " (" + new TextObject("{=fMSYE6Ii}Default").ToString() + ")", new TextObject("{=tsPjK1Ke}Enabled").ToString() };
+            FireArchersDebugLogText = new TextViewModel(new TextObject("{=RBM_CON_043}FireArchers compat debug logging"));
+            FireArchersDebugLog = new SelectorVM<SelectorItemVM>(fireArchersDebugLogOptions, 0, null);
+
+            List<string> fireArchersBackingFieldRewriteOptions = new List<string> { new TextObject("{=1JlzQIXE}Disabled").ToString() + " (" + new TextObject("{=fMSYE6Ii}Default").ToString() + ")", new TextObject("{=tsPjK1Ke}Enabled").ToString() };
+            FireArchersBackingFieldRewriteText = new TextViewModel(new TextObject("{=RBM_CON_044}Runtime ammo backing-field rewrite"));
+            FireArchersBackingFieldRewrite = new SelectorVM<SelectorItemVM>(fireArchersBackingFieldRewriteOptions, 0, null);
+
             if (RBMConfig.rbmCombatEnabled)
             {
                 RBMCombatEnabled.SelectedIndex = 1;
@@ -602,6 +671,9 @@ namespace RBMConfig
             DebugMeleeLoggingEnabled.SelectedIndex = RBMConfig.developerMeleeDebug ? 1 : 0;
             DebugRangedLoggingEnabled.SelectedIndex = RBMConfig.developerRangedDebug ? 1 : 0;
             BattlePerfDebugEnabled.SelectedIndex = RBMConfig.battlePerfDebugEnabled ? 1 : 0;
+            FireArchersDebugLog.SelectedIndex = RBMConfig.fireArchersDebugLog ? 1 : 0;
+            FireArchersBackingFieldRewrite.SelectedIndex = RBMConfig.rbmCombatRangedMissileBackingFieldRewrite ? 1 : 0;
+            FireArchersCompatMode.SelectedIndex = RBMConfig.fireArchersCompatMode == "1" ? 1 : 0;
 
             OnPropertyChanged("IsWeaponSkillSpeedOverrideSelectable");
         }
@@ -664,6 +736,7 @@ namespace RBMConfig
 
             RBMConfig.rbmAiAimCompensateBowCrossbow = RbmAiAimCompensateBowCrossbow.SelectedIndex == 1;
             RBMConfig.rbmAiAimCompensateThrowing = RbmAiAimCompensateThrowing.SelectedIndex == 1;
+            RBMConfig.rbmBowCrossbowSkillDrawTuning = BowCrossbowSkillDrawTuning.SelectedIndex == 1;
 
             var newThrustModifier = float.Parse(thrustModifierList[ThrustModifier.SelectedIndex]);
             RBMConfig.ThrustMagnitudeModifier = newThrustModifier;
@@ -740,6 +813,9 @@ namespace RBMConfig
             RBMConfig.developerMeleeDebug = DebugMeleeLoggingEnabled.SelectedIndex == 1;
             RBMConfig.developerRangedDebug = DebugRangedLoggingEnabled.SelectedIndex == 1;
             RBMConfig.battlePerfDebugEnabled = BattlePerfDebugEnabled.SelectedIndex == 1;
+            RBMConfig.fireArchersDebugLog = FireArchersDebugLog.SelectedIndex == 1;
+            RBMConfig.rbmCombatRangedMissileBackingFieldRewrite = FireArchersBackingFieldRewrite.SelectedIndex == 1;
+            RBMConfig.fireArchersCompatMode = FireArchersCompatMode.SelectedIndex == 1 ? "1" : "0";
 
             RBMConfig.saveXmlConfig();
             //RBMConfig.parseXmlConfig();

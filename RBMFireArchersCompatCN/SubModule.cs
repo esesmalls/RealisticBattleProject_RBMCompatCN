@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
+using System.Xml;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.Core;
 using TaleWorlds.Library;
@@ -16,9 +17,12 @@ namespace RBMFireArchersCompatCN
 
         protected override void OnSubModuleLoad()
         {
+            SubModuleRuntimeFlags.LoadFromRbmConfig();
+            FireArcherLog.WriteStartupBanner();
             RbmFireArchersAmmoConfig.PrepareUserFileIfMissing();
             Harmony.PatchAll(Assembly.GetExecutingAssembly());
             FireArchersEligibilityCompatPatches.TryApply(Harmony);
+            FireArchersInstallWarnings.LogModuleWarnings();
         }
 
         public override void OnGameInitializationFinished(Game game)
@@ -87,9 +91,9 @@ namespace RBMFireArchersCompatCN
 
         private static bool TryPatchOne(RbmFireArchersAmmoEntry template)
         {
-            if (RbmFireArchersAmmoConfig.IsLegacyEffectAmmoId(template.StringId))
+            if (!SubModuleRuntimeFlags.ExtendEffectToRbmAmmoIds && RbmFireArchersAmmoConfig.IsLegacyEffectAmmoId(template.StringId))
             {
-                LogLine("  Skip legacy effect ammo id " + template.StringId + " (preserve FireArchers behavior).");
+                LogLine("  Skip legacy effect ammo id " + template.StringId + " in StpOnly mode.");
                 return false;
             }
 
@@ -149,6 +153,36 @@ namespace RBMFireArchersCompatCN
     internal static class SubModuleRuntimeFlags
     {
         public static bool EnableRuntimeAmmoMutation = false;
+        public static bool EnableDebugLog = false;
+        public static bool ExtendEffectToRbmAmmoIds = false;
+
+        public static void LoadFromRbmConfig()
+        {
+            try
+            {
+                string configPath = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.Personal),
+                    "Mount and Blade II Bannerlord",
+                    "Configs",
+                    "RBM",
+                    "config.xml");
+                if (!File.Exists(configPath))
+                {
+                    return;
+                }
+
+                XmlDocument doc = new XmlDocument();
+                doc.Load(configPath);
+                string mode = doc.SelectSingleNode("/Config/FireArchersCompatMode")?.InnerText ?? "0";
+                ExtendEffectToRbmAmmoIds = mode == "1";
+                EnableDebugLog = (doc.SelectSingleNode("/Config/FireArchersDebugLog")?.InnerText ?? "0") == "1";
+                EnableRuntimeAmmoMutation = (doc.SelectSingleNode("/Config/RbmCombatRangedMissileBackingFieldRewrite")?.InnerText ?? "0") == "1";
+            }
+            catch (Exception ex)
+            {
+                Debug.Print("[RBMFireArchersCompatCN] Failed loading RBM config: " + ex.Message);
+            }
+        }
     }
 
     internal static class FireArchersEligibilityCompatPatches
@@ -163,6 +197,15 @@ namespace RBMFireArchersCompatCN
                 return;
             }
 
+            // 关键：StpOnly 模式下完全不挂 FireArchers 资格 postfix，base 行为保持不变。
+            // 这样 RBM 普通弓弩兵不会再因为装备 GRE_* 通用箭被 FireArchers 误识别为火箭兵，
+            // 既避免“全场远程兵都有火箭特效”，也避免 quiver mesh 被替换导致的人物贴图错乱。
+            if (!SubModuleRuntimeFlags.ExtendEffectToRbmAmmoIds)
+            {
+                FireArcherItemRuntimePatcher.TryApply("FireArchersEligibilityCompat: skipped (StpOnly mode)");
+                return;
+            }
+
             try
             {
                 Type missionLogicType = AccessTools.TypeByName("FireArchers.FireArchersMissionLogic");
@@ -172,9 +215,10 @@ namespace RBMFireArchersCompatCN
                     return;
                 }
 
+                // 勿对 IsAgentEligibleToBeActiveFireArcher 打 postfix：会把不满足 FireArchers 原生条件的 agent 强行标成“活动火箭兵”，
+                // 触发整套 quiver/特效管线导致人物 mesh 错乱。原生是否具备火箭资格应由 FireArchers 自行判断。
                 PatchMethod(harmony, FindMethodByParamCount(missionLogicType, "HasAnyFireAmmoInEquipment", 1), nameof(HasAnyFireAmmoInEquipmentPostfix));
                 PatchMethod(harmony, FindMethodByParamCount(missionLogicType, "HasWieldedFireAmmo", 1), nameof(HasWieldedFireAmmoPostfix));
-                PatchMethod(harmony, FindMethodByParamCount(missionLogicType, "IsAgentEligibleToBeActiveFireArcher", 1), nameof(IsAgentEligibleToBeActiveFireArcherPostfix));
                 PatchMethod(harmony, FindMethodByParamCount(missionLogicType, "HasSpecificAmmoInEquipment", 2), nameof(HasSpecificAmmoInEquipmentPostfix));
 
                 _applied = true;
@@ -233,15 +277,6 @@ namespace RBMFireArchersCompatCN
             }
         }
 
-        private static void IsAgentEligibleToBeActiveFireArcherPostfix(object agent, ref bool __result)
-        {
-            if (!__result && HasAnyCompatAmmo(agent))
-            {
-                __result = true;
-                LogOnce("IsAgentEligibleToBeActiveFireArcher", agent);
-            }
-        }
-
         private static void HasSpecificAmmoInEquipmentPostfix(object agent, string ammoId, ref bool __result)
         {
             if (__result || string.IsNullOrEmpty(ammoId))
@@ -256,11 +291,14 @@ namespace RBMFireArchersCompatCN
             }
         }
 
+        /// <summary>
+        /// ExtendToRbm 下仅扩展识别 rbm_* 弹药。Legacy 火箭弹由 FireArchers 原生处理，勿再叠加 IsLegacy 判断。
+        /// </summary>
         private static bool HasAnyCompatAmmo(object agent)
         {
             foreach (string id in EnumerateAgentAmmoItemIds(agent))
             {
-                if (RbmFireArchersAmmoConfig.IsLegacyEffectAmmoId(id) || RbmFireArchersAmmoConfig.TryResolveLegacyEffectAlias(id, out _))
+                if (RbmFireArchersAmmoConfig.TryResolveLegacyEffectAlias(id, out _))
                 {
                     return true;
                 }
@@ -278,22 +316,9 @@ namespace RBMFireArchersCompatCN
                     return true;
                 }
 
-                if (RbmFireArchersAmmoConfig.TryResolveLegacyEffectAlias(id, out string mapped))
+                if (RbmFireArchersAmmoConfig.TryResolveLegacyEffectAlias(id, out string mapped) && mapped == ammoId)
                 {
-                    if (ammoId == "fire_arrows_t" || ammoId == "fire_signal_arrows_ahmettan" || ammoId == "whistling_signal_arrows_ahmettan")
-                    {
-                        if (mapped == "fire_arrows_t")
-                        {
-                            return true;
-                        }
-                    }
-                    else if (ammoId == "fire_bolt_t" || ammoId == "smoke_bolt_t")
-                    {
-                        if (mapped == "fire_bolt_t")
-                        {
-                            return true;
-                        }
-                    }
+                    return true;
                 }
             }
 
@@ -309,12 +334,42 @@ namespace RBMFireArchersCompatCN
 
         private static bool IsCompatAmmoId(string id)
         {
-            return !string.IsNullOrEmpty(id) &&
-                   (RbmFireArchersAmmoConfig.IsLegacyEffectAmmoId(id) || RbmFireArchersAmmoConfig.TryResolveLegacyEffectAlias(id, out _));
+            return !string.IsNullOrEmpty(id) && RbmFireArchersAmmoConfig.TryResolveLegacyEffectAlias(id, out _);
         }
 
         private static IEnumerable<string> EnumerateAgentAmmoItemIds(object agent)
         {
+            if (agent is Agent missionAgent && missionAgent.Equipment != null)
+            {
+                for (EquipmentIndex i = EquipmentIndex.WeaponItemBeginSlot; i < EquipmentIndex.NumAllWeaponSlots; i++)
+                {
+                    MissionWeapon mw = missionAgent.Equipment[i];
+                    ItemObject item = mw.Item;
+                    if (item == null || item.WeaponComponent == null || item.WeaponComponent.Weapons == null)
+                    {
+                        continue;
+                    }
+
+                    bool isAmmo = false;
+                    for (int j = 0; j < item.WeaponComponent.Weapons.Count; j++)
+                    {
+                        WeaponComponentData wcd = item.WeaponComponent.Weapons[j];
+                        if (wcd.WeaponClass == WeaponClass.Arrow || wcd.WeaponClass == WeaponClass.Bolt)
+                        {
+                            isAmmo = true;
+                            break;
+                        }
+                    }
+
+                    if (isAmmo && !string.IsNullOrEmpty(item.StringId))
+                    {
+                        yield return item.StringId;
+                    }
+                }
+
+                yield break;
+            }
+
             object equipment = GetPropertyValue(agent, "Equipment");
             if (equipment == null)
             {
@@ -330,11 +385,24 @@ namespace RBMFireArchersCompatCN
             for (EquipmentIndex i = EquipmentIndex.WeaponItemBeginSlot; i < EquipmentIndex.NumAllWeaponSlots; i++)
             {
                 object slot = getter.Invoke(equipment, new object[] { i });
-                object item = GetPropertyValue(slot, "Item");
-                string id = GetStringProperty(item, "StringId");
-                if (!string.IsNullOrEmpty(id))
+                object itemObj = GetPropertyValue(slot, "Item");
+                if (itemObj is ItemObject item && item.WeaponComponent != null && item.WeaponComponent.Weapons != null)
                 {
-                    yield return id;
+                    bool isAmmo = false;
+                    for (int j = 0; j < item.WeaponComponent.Weapons.Count; j++)
+                    {
+                        WeaponComponentData wcd = item.WeaponComponent.Weapons[j];
+                        if (wcd.WeaponClass == WeaponClass.Arrow || wcd.WeaponClass == WeaponClass.Bolt)
+                        {
+                            isAmmo = true;
+                            break;
+                        }
+                    }
+
+                    if (isAmmo && !string.IsNullOrEmpty(item.StringId))
+                    {
+                        yield return item.StringId;
+                    }
                 }
             }
         }
@@ -392,6 +460,57 @@ namespace RBMFireArchersCompatCN
 
             LoggedKeys.Add(key);
             Debug.Print("[RBMFireArchersCompatCN] Eligibility " + tag + " matched for agent #" + idx);
+            if (SubModuleRuntimeFlags.EnableDebugLog)
+            {
+                string ids = string.Join(",", EnumerateAgentAmmoItemIds(agent));
+                Debug.Print("[RBMFireArchersCompatCN] FIRE_AGENT_BUILD mode=" + (SubModuleRuntimeFlags.ExtendEffectToRbmAmmoIds ? "ExtendToRbm" : "StpOnly") + ", agent=" + idx + ", tag=" + tag + ", ammo=[" + ids + "]");
+            }
+        }
+    }
+
+    internal static class FireArcherLog
+    {
+        private static readonly string LogDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Personal), "Mount and Blade II Bannerlord", "RBMFireArchersCompatCN");
+        private static readonly string LogPath = Path.Combine(LogDirectory, "fire_ammo_runtime.log");
+
+        public static void Append(string line)
+        {
+            try
+            {
+                Directory.CreateDirectory(LogDirectory);
+                File.AppendAllText(LogPath, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fff") + " " + line + Environment.NewLine);
+            }
+            catch
+            {
+            }
+            Debug.Print("[RBMFireArchersCompatCN] " + line);
+        }
+
+        public static void WriteStartupBanner()
+        {
+            string mode = SubModuleRuntimeFlags.ExtendEffectToRbmAmmoIds ? "ExtendToRbm" : "StpOnly";
+            string mutation = SubModuleRuntimeFlags.EnableRuntimeAmmoMutation ? "on" : "off";
+            string dbg = SubModuleRuntimeFlags.EnableDebugLog ? "on" : "off";
+            Append("=== RBMFireArchersCompatCN startup === mode=" + mode + ", runtimeAmmoMutation=" + mutation + ", debugLog=" + dbg);
+        }
+    }
+
+    internal static class FireArchersInstallWarnings
+    {
+        public static void LogModuleWarnings()
+        {
+            try
+            {
+                string modulesRoot = Path.GetFullPath(Path.Combine(BasePath.Name, "..", "Modules"));
+                string perfectPath = Path.Combine(modulesRoot, "PerfectFireArrows", "SubModule.xml");
+                if (File.Exists(perfectPath))
+                {
+                    FireArcherLog.Append("WARNING PerfectFireArrows detected. Use either FireArchers or PerfectFireArrows for stable visuals.");
+                }
+            }
+            catch
+            {
+            }
         }
     }
 
@@ -448,6 +567,11 @@ namespace RBMFireArchersCompatCN
             {
                 baseMagnitude = minimumMagnitude;
                 specialMagnitude = minimumMagnitude;
+            }
+
+            if (SubModuleRuntimeFlags.EnableDebugLog)
+            {
+                Debug.Print("[RBMFireArchersCompatCN] FIRE_AGENT_VISUAL ammo=" + ammo.StringId + ", minMag=" + minimumMagnitude.ToString("F2"));
             }
         }
     }

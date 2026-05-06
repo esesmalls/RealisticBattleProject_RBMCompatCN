@@ -26,6 +26,24 @@
       </Tags>
     </SubModule>
   </SubModules>
-  <!-- Keep this compat module logic-only to avoid visual/equipment conflicts.
-       FireArchers compatibility is handled by runtime hooks in C# only. -->
+  <Xmls>
+    <XmlNode>
+      <XmlName id="Items" path="RBMFireArchersCompat_items"/>
+      <IncludedGameTypes>
+        <GameType value="Campaign"/>
+        <GameType value="CampaignStoryMode"/>
+        <GameType value="CustomGame"/>
+        <GameType value="EditorGame"/>
+      </IncludedGameTypes>
+    </XmlNode>
+    <XmlNode>
+      <XmlName id="NPCCharacters" path="RBMFireArchersCompat_troops"/>
+      <IncludedGameTypes>
+        <GameType value="Campaign"/>
+        <GameType value="CampaignStoryMode"/>
+        <GameType value="CustomGame"/>
+        <GameType value="EditorGame"/>
+      </IncludedGameTypes>
+    </XmlNode>
+  </Xmls>
 </Module>

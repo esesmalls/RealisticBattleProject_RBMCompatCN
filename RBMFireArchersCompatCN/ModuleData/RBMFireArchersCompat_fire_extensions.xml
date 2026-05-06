@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<MBObjectManager>
+  <FireArrowDataExtensions>
+    <FireArrowDataExtension id="rbm_fire_arrows_80g" IsFireArrow="true" />
+    <FireArrowDataExtension id="rbm_fire_arrows_100g" IsFireArrow="true" />
+    <FireArrowDataExtension id="rbm_fire_arrows_125g" IsFireArrow="true" />
+    <FireArrowDataExtension id="rbm_signal_arrows_80g" IsFireArrow="true" />
+    <FireArrowDataExtension id="rbm_whistling_arrows_80g" IsFireArrow="true" />
+    <FireArrowDataExtension id="rbm_fire_bolt_150g" IsFireArrow="true" />
+    <FireArrowDataExtension id="rbm_smoke_bolt_150g" IsFireArrow="true" />
+  </FireArrowDataExtensions>
+</MBObjectManager>

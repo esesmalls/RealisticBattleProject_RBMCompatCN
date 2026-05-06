@@ -61,8 +61,13 @@
     <Compile Include="SubModule.cs" />
     <None Include="SubModule.xml" />
     <None Include="ModuleData\RBMFireArchersCompat_items.xml" />
-    <None Include="ModuleData\RbmFireArchersCompat_troops.xml" />
+    <None Include="ModuleData\RBMFireArchersCompat_troops.xml" />
     <None Include="ModuleData\RbmFireArchers_ammo_config.xml" />
+    <!--
+      RBMFireArchersCompat_fire_extensions.xml：FireArchers 不经 SubModule XmlNode 加载，勿注册虚假 XmlName。
+      同理 RbmFireArchersCompat_troops 使用标准 NPCCharacters + legacy 弹种，与 StpOnly / ExtendToRbm 均兼容。
+    -->
+    
     <None Include="README_RBM_AMMO_MAPPING.md" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

@@ -104,6 +104,12 @@
 	<string id="RBM_CON_039" text="Melee combat debug logging" />
 	<string id="RBM_CON_040" text="Ranged combat debug logging" />
 	<string id="RBM_CON_041" text="Battle performance diagnostics log" />
+	<string id="RBM_CON_042" text="FireArchers compatibility mode" />
+	<string id="RBM_CON_043" text="FireArchers compat debug logging" />
+	<string id="RBM_CON_044" text="Runtime ammo backing-field rewrite" />
+	<string id="RBM_CON_045" text="STP only (do not extend signal/whistling/smoke to RBM ammo IDs)" />
+	<string id="RBM_CON_046" text="Extend to RBM ammo IDs (fire/signal/whistling/smoke)" />
+	<string id="RBM_CON_047" text="Bow/crossbow skill vs difficulty (range &amp; equip draw stats)" />
 	<!-- Tournament Module Strings -->
 	<string id="RBM_TOU_001" text="Main tournament" />
 	<string id="RBM_TOU_002" text="Lower tier tournament: Tier {TIER}" />

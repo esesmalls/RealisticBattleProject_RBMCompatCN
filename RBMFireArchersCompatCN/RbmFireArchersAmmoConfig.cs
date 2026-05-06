@@ -32,14 +32,22 @@ namespace RBMFireArchersCompatCN
             "whistling_signal_arrows_ahmettan",
             "smoke_bolt_t"
         };
-        private static readonly Dictionary<string, string> GreasedAmmoToLegacyEffect = new Dictionary<string, string>(StringComparer.Ordinal)
+        // 仅显式 RBM 火箭/信号/哨/烟弹药 ID 才允许在 ExtendToRbm 模式下被 FireArchers 视为
+        // 对应 legacy 视觉桶。原先的 GreasedAmmoToLegacyEffect 把所有 GRE_* 涂蜡箭强制等同于
+        // fire_arrows_t/fire_bolt_t，会让 RBM 普通弓弩兵被识别为火箭兵并被 FireArchers 替换 quiver
+        // 模型，导致全场远程兵都有火焰特效以及人物贴图叠加错位，这是错误的设计，已彻底移除。
+        private static readonly Dictionary<string, string> RbmCompatAlias = new Dictionary<string, string>(StringComparer.Ordinal)
         {
-            { "GRE_bodkin_arrows_b", "fire_arrows_t" },
-            { "GRE_bodkin_arrows_a", "fire_arrows_t" },
-            { "GRE_hardened_100_gr_arrows", "fire_arrows_t" },
-            { "GRE_hardened_110_gr_arrows", "fire_arrows_t" },
-            { "GRE_bolt_d", "fire_bolt_t" },
-            { "GRE_bolt_b", "fire_bolt_t" }
+            { "rbm_fire_arrows_80g", "fire_arrows_t" },
+            { "rbm_fire_arrows_100g", "fire_arrows_t" },
+            { "rbm_fire_arrows_125g", "fire_arrows_t" },
+            { "rbm_fire_bolt_150g", "fire_bolt_t" },
+            { "rbm_smoke_bolt_150g", "smoke_bolt_t" }
+        };
+        private static readonly Dictionary<string, string> ExtendedSignalAlias = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            { "rbm_signal_arrows_80g", "fire_signal_arrows_ahmettan" },
+            { "rbm_whistling_arrows_80g", "whistling_signal_arrows_ahmettan" }
         };
         private static bool _userFilePrepared;
 
@@ -153,7 +161,26 @@ namespace RBMFireArchersCompatCN
         public static bool TryResolveLegacyEffectAlias(string stringId, out string legacyId)
         {
             legacyId = null;
-            return !string.IsNullOrEmpty(stringId) && GreasedAmmoToLegacyEffect.TryGetValue(stringId, out legacyId);
+            if (string.IsNullOrEmpty(stringId))
+            {
+                return false;
+            }
+
+            // 关键：所有“RBM 侧 ID -> FireArchers legacy 视觉桶”的别名都受 ExtendToRbm 控制。
+            // StpOnly 模式下任何 RBM 弹药都不会被 FireArchers 视为火箭，否则会扰乱 quiver mesh。
+            // ExtendToRbm 模式下只放行明确的 7 个 RBM 火箭/信号/哨/烟弹药 ID（rbm_fire_* / rbm_signal_*
+            // / rbm_whistling_* / rbm_fire_bolt_* / rbm_smoke_bolt_*）。
+            if (!SubModuleRuntimeFlags.ExtendEffectToRbmAmmoIds)
+            {
+                return false;
+            }
+
+            if (RbmCompatAlias.TryGetValue(stringId, out legacyId) || ExtendedSignalAlias.TryGetValue(stringId, out legacyId))
+            {
+                return true;
+            }
+
+            return false;
         }
 
         public static float ResolveMinMagnitudeForItem(ItemObject item)
@@ -235,6 +262,8 @@ namespace RBMFireArchersCompatCN
                 new RbmFireArchersAmmoEntry("whistling_signal_arrows_ahmettan", 0.08f, 135, DamageTypes.Cut, 80, 97, "", "", false, 0f),
                 new RbmFireArchersAmmoEntry("smoke_bolt_t", 0.15f, 135, DamageTypes.Cut, 95, 47, "", "", false, 0f),
                 new RbmFireArchersAmmoEntry("rbm_smoke_bolt_150g", 0.15f, 135, DamageTypes.Cut, 95, 47, "", "", false, 0f)
+                ,new RbmFireArchersAmmoEntry("rbm_signal_arrows_80g", 0.08f, 135, DamageTypes.Cut, 80, 97, "", "", false, 0f)
+                ,new RbmFireArchersAmmoEntry("rbm_whistling_arrows_80g", 0.08f, 135, DamageTypes.Cut, 80, 97, "", "", false, 0f)
             };
         }
 

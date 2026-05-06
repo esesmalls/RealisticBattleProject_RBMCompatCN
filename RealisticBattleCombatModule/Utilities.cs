@@ -168,7 +168,7 @@ namespace RBMCombat
             return false;
         }
 
-        public static int calculateMissileSpeed(float ammoWeight, string rangedWeaponType, int drawWeight)
+        public static int calculateMissileSpeed(float ammoWeight, string rangedWeaponType, int drawWeight, int effectiveRangedSkill = -1, int weaponDifficulty = 0)
         {
             int calculatedMissileSpeed = 10;
             switch (rangedWeaponType)
@@ -283,7 +283,44 @@ namespace RBMCombat
                         break;
                     }
             }
+
+            if (RBMConfig.RBMConfig.rbmBowCrossbowSkillDrawTuning && effectiveRangedSkill >= 0 && weaponDifficulty > 0)
+            {
+                calculatedMissileSpeed = ApplySkillDrawCompletionToMissileSpeed(calculatedMissileSpeed, rangedWeaponType, effectiveRangedSkill, weaponDifficulty);
+            }
+
             return calculatedMissileSpeed;
+        }
+
+        /// <summary>
+        /// When skill is below weapon difficulty, simulate incomplete draw (shorter range).
+        /// At or above difficulty, use full physics speed with a small bonus for very high skill vs heavy bows.
+        /// Only bow / long_bow / crossbow item_usage paths; other types unchanged.
+        /// </summary>
+        private static int ApplySkillDrawCompletionToMissileSpeed(int physicsSpeed, string rangedWeaponType, int effectiveRangedSkill, int weaponDifficulty)
+        {
+            if (physicsSpeed < 8)
+            {
+                return physicsSpeed;
+            }
+
+            switch (rangedWeaponType)
+            {
+                case "bow":
+                case "long_bow":
+                case "crossbow":
+                case "crossbow_fast":
+                    break;
+                default:
+                    return physicsSpeed;
+            }
+
+            float ratio = effectiveRangedSkill / (float)Math.Max(weaponDifficulty, 1);
+            float mult = ratio < 1f
+                ? 0.58f + 0.42f * ratio
+                : 1f + 0.07f * MBMath.ClampFloat((ratio - 1f) * (weaponDifficulty / 100f), 0f, 0.35f);
+            int result = (int)Math.Floor(physicsSpeed * mult);
+            return Math.Max(result, 8);
         }
 
         public static int calculateThrowableSpeed(float ammoWeight, float effectiveSkill)
@@ -1532,6 +1569,38 @@ namespace RBMCombat
                             thrustSpeedReal = MathF.Floor(Utilities.CalculateThrustSpeed(weapon.Weight, weapon.Item.GetWeaponWithUsageIndex(weaponUsageIndex).TotalInertia, weapon.Item.GetWeaponWithUsageIndex(weaponUsageIndex).CenterOfMass) * Utilities.thrustSpeedTransfer);
                             thrustSpeedReal = MathF.Ceiling((thrustSpeedReal * 1.15f) * thrustskillModifier);
                             handlingReal = MathF.Ceiling((handling * 0.9f) * handlingskillModifier);
+                            break;
+                        }
+                    case WeaponClass.Bow:
+                        {
+                            if (RBMConfig.RBMConfig.rbmBowCrossbowSkillDrawTuning)
+                            {
+                                int thrustBase = weapon.GetModifiedThrustSpeedForUsage(weaponUsageIndex);
+                                int diff = weapon.Item != null ? weapon.Item.Difficulty : 0;
+                                float diffClamp = Math.Max(diff, 1);
+                                float overSkill = MBMath.ClampFloat((effectiveSkillDR - diffClamp * 0.85f) / 60f, 0f, 1.2f);
+                                int thrustTarget = Math.Max(thrustBase + 28, 92);
+                                thrustSpeedReal = MathF.Ceiling(MBMath.Lerp(thrustBase, thrustTarget, overSkill * 0.78f));
+                                float bowSwingMod = 1f + (effectiveSkillDR / 650f);
+                                swingSpeedReal = MathF.Ceiling(swingSpeed * bowSwingMod);
+                                handlingReal = MathF.Ceiling(handling * (1f + effectiveSkillDR / 720f));
+                            }
+                            break;
+                        }
+                    case WeaponClass.Crossbow:
+                        {
+                            if (RBMConfig.RBMConfig.rbmBowCrossbowSkillDrawTuning)
+                            {
+                                int thrustBaseX = weapon.GetModifiedThrustSpeedForUsage(weaponUsageIndex);
+                                int diffX = weapon.Item != null ? weapon.Item.Difficulty : 0;
+                                float diffClampX = Math.Max(diffX, 1);
+                                float overSkillX = MBMath.ClampFloat((effectiveSkillDR - diffClampX * 0.85f) / 65f, 0f, 1.15f);
+                                int thrustTargetX = Math.Max(thrustBaseX + 18, 84);
+                                thrustSpeedReal = MathF.Ceiling(MBMath.Lerp(thrustBaseX, thrustTargetX, overSkillX * 0.7f));
+                                float xbSwingMod = 1f + (effectiveSkillDR / 680f);
+                                swingSpeedReal = MathF.Ceiling(swingSpeed * xbSwingMod);
+                                handlingReal = MathF.Ceiling(handling * (1f + effectiveSkillDR / 750f));
+                            }
                             break;
                         }
                 }

@@ -24,6 +24,23 @@ namespace RBMFireArchersCompatCN
         private static IReadOnlyList<RbmFireArchersAmmoEntry> _entries;
         private static IReadOnlyDictionary<string, RbmFireArchersAmmoEntry> _entryById;
         private static HashSet<string> _idSet;
+        private static readonly HashSet<string> LegacyEffectAmmoIds = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "fire_arrows_t",
+            "fire_bolt_t",
+            "fire_signal_arrows_ahmettan",
+            "whistling_signal_arrows_ahmettan",
+            "smoke_bolt_t"
+        };
+        private static readonly Dictionary<string, string> GreasedAmmoToLegacyEffect = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            { "GRE_bodkin_arrows_b", "fire_arrows_t" },
+            { "GRE_bodkin_arrows_a", "fire_arrows_t" },
+            { "GRE_hardened_100_gr_arrows", "fire_arrows_t" },
+            { "GRE_hardened_110_gr_arrows", "fire_arrows_t" },
+            { "GRE_bolt_d", "fire_bolt_t" },
+            { "GRE_bolt_b", "fire_bolt_t" }
+        };
         private static bool _userFilePrepared;
 
         public static IReadOnlyList<RbmFireArchersAmmoEntry> Entries
@@ -119,8 +136,24 @@ namespace RBMFireArchersCompatCN
                 return false;
             }
 
+            if (TryResolveLegacyEffectAlias(stringId, out _))
+            {
+                return true;
+            }
+
             EnsureLoaded();
             return _idSet.Contains(stringId);
+        }
+
+        public static bool IsLegacyEffectAmmoId(string stringId)
+        {
+            return !string.IsNullOrEmpty(stringId) && LegacyEffectAmmoIds.Contains(stringId);
+        }
+
+        public static bool TryResolveLegacyEffectAlias(string stringId, out string legacyId)
+        {
+            legacyId = null;
+            return !string.IsNullOrEmpty(stringId) && GreasedAmmoToLegacyEffect.TryGetValue(stringId, out legacyId);
         }
 
         public static float ResolveMinMagnitudeForItem(ItemObject item)
